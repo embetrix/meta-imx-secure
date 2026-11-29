@@ -1,0 +1,32 @@
+From: Ayoub Zaki <ayoub.zaki@embetrix.com>
+Subject: [PATCH] hantroenc: guard compat ioctl handler
+
+hantro_enc_ioctl32 calls helpers that are only available with
+CONFIG_COMPAT enabled. Guard the function like its helpers and its
+file_operations entry so the driver builds with CONFIG_COMPAT disabled.
+
+Upstream-Status: Pending
+Signed-off-by: Ayoub Zaki <ayoub.zaki@embetrix.com>
+---
+ drivers/mxc/vpu/hantroenc/hantro-enc.c | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/drivers/mxc/vpu/hantroenc/hantro-enc.c b/drivers/mxc/vpu/hantroenc/hantro-enc.c
+--- a/drivers/mxc/vpu/hantroenc/hantro-enc.c
++++ b/drivers/mxc/vpu/hantroenc/hantro-enc.c
+@@ -1055,6 +1055,7 @@ static long hantro_enc_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
+ 	return err;
+ }
+ 
++#ifdef CONFIG_COMPAT
+ static long hantro_enc_ioctl32(struct file *filp, unsigned int cmd, unsigned long arg)
+ {
+ 	struct hantro_enc_device *encoder = filp->private_data;
+@@ -1086,6 +1087,7 @@ static long hantro_enc_ioctl32(struct file *filp, unsigned int cmd, unsigned long arg)
+ 
+ 	return err;
+ }
++#endif
+ 
+ static int hantro_enc_mmap(struct file *filp, struct vm_area_struct *vm)
+ {
