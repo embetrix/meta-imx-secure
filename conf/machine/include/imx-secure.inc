@@ -4,9 +4,9 @@
 # Shared signing key checks
 INHERIT += "imx-signing-keys"
 
-# Use the NXP BSP and keep our linux-imx security settings
+# Keep the NXP BSP and use the community LTS kernel
 IMX_DEFAULT_BSP = "nxp"
-IMX_DEFAULT_KERNEL:imx-nxp-bsp = "linux-imx"
+PREFERRED_PROVIDER_virtual/kernel = "linux-fslc-lts"
 
 # Default PKCS#11 library
 OPENSSL_PKCS11_DEFAULT_PROVIDER ??= "optee"
