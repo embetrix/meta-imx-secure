@@ -3,6 +3,9 @@
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/linux:"
 
+# Keep external module versions aligned with the kernel
+KERNEL_LOCALVERSION = "${LOCALVERSION}"
+
 # Sign kernel modules
 inherit kernel-modsign
 
