@@ -4,9 +4,26 @@
 # Shared signing key checks
 INHERIT += "imx-signing-keys"
 
-# Keep the NXP BSP and use the community LTS kernel
+# Keep the NXP BSP and use the community kernel
 IMX_DEFAULT_BSP = "nxp"
-PREFERRED_PROVIDER_virtual/kernel = "linux-fslc-lts"
+PREFERRED_PROVIDER_virtual/kernel = "linux-fslc"
+
+# NXP board variants missing from the community kernel
+IMX_FSLC_UNSUPPORTED_DEVICETREES ??= ""
+IMX_FSLC_UNSUPPORTED_DEVICETREES:imx95-15x15-lpddr4x-frdm = " \
+    freescale/imx95-15x15-frdm-8mic-reve.dtb \
+    freescale/imx95-15x15-frdm-ap1302.dtb \
+    freescale/imx95-15x15-frdm-aud-hat.dtb \
+    freescale/imx95-15x15-frdm-boe-wxga-lvds-panel.dtb \
+    freescale/imx95-15x15-frdm-dual-os08a20-isp.dtb \
+    freescale/imx95-15x15-frdm-neutron.dtb \
+    freescale/imx95-15x15-frdm-os08a20-combo-isp.dtb \
+    freescale/imx95-15x15-frdm-os08a20-isp.dtb \
+    freescale/imx95-15x15-frdm-root.dtb \
+    freescale/imx95-15x15-frdm-rpmsg.dtb \
+    freescale/imx95-15x15-frdm-waveshare-7inch-c-panel.dtb \
+"
+KERNEL_DEVICETREE:remove = "${@bb.utils.contains('PREFERRED_PROVIDER_virtual/kernel', 'linux-fslc', '${IMX_FSLC_UNSUPPORTED_DEVICETREES}', '', d)}"
 
 # Default PKCS#11 library
 OPENSSL_PKCS11_DEFAULT_PROVIDER ??= "optee"
