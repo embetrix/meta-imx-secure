@@ -1,4 +1,4 @@
-FROM ubuntu:24.04
+FROM ubuntu:26.04
 
 ENV USER build
 ENV DEBIAN_FRONTEND noninteractive
@@ -31,7 +31,7 @@ RUN apt-get update && apt-get install --no-install-recommends -y \
     iputils-ping \
     jq \
     libcups2-dev \
-    liblz4-tool \
+    lz4 \
     libncurses-dev \
     libssl-dev \
     locales \
