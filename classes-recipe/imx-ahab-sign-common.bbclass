@@ -105,7 +105,6 @@ def imx_sign_revision(d):
 
 IMX_SIGN_SOC ??= "${@imx_sign_soc(d)}"
 IMX_SIGN_FORMAT ??= "${@imx_sign_format(d)}"
-IMX_SIGN_BACKEND ??= "${@{'ahab': 'spsdk', 'hab4': 'cst'}.get(d.getVar('IMX_SIGN_FORMAT'), '')}"
 IMX_SPSDK_FAMILY ??= "${@imx_sign_family(d)}"
 IMX_SPSDK_REVISION ??= "${@imx_sign_revision(d)}"
 
@@ -170,8 +169,6 @@ def imx_ahab_validate(d):
                  'Set IMX_SIGN_ENABLE = "0" to build without boot image signing' % d.getVar("MACHINE"))
     if sign_format != "ahab":
         bb.fatal("Unsupported IMX_SIGN_FORMAT: %r\nThis class supports 'ahab'" % sign_format)
-    if d.getVar("IMX_SIGN_BACKEND") != "spsdk":
-        bb.fatal("Unsupported IMX_SIGN_BACKEND: %r\nAHAB signing needs 'spsdk'" % d.getVar("IMX_SIGN_BACKEND"))
     if not d.getVar("IMX_SPSDK_FAMILY"):
         bb.fatal("Set IMX_SPSDK_FAMILY to an SPSDK AHAB family")
     if not d.getVar("IMX_SPSDK_REVISION") or d.getVar("IMX_SPSDK_REVISION") == "latest":
