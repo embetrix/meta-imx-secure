@@ -1,0 +1,33 @@
+{
+	"name": "i.MX Secure",
+	"build": {
+		"dockerfile": "../Dockerfile",
+		"context": ".."
+	},
+	"remoteUser": "build",
+	"updateRemoteUserUID": true,
+	"init": true,
+	// VS Code forwards the host SSH agent automatically when it is running.
+	"customizations": {
+		"vscode": {
+			"settings": {
+				"terminal.integrated.profiles.linux": {
+					"bash": {
+						"path": "/bin/bash",
+						"args": ["-l"]
+					}
+				},
+				"terminal.integrated.defaultProfile.linux": "bash"
+			},
+			// Keep the workspace recommendations in .vscode/extensions.json in sync.
+			// Dev Containers requires an explicit list for automatic installation.
+			"extensions": [
+				"openai.chatgpt",
+				"anthropic.claude-code",
+				"yocto-project.yocto-bitbake",
+				"ms-vscode.cpptools",
+				"eamodio.gitlens"
+			]
+		}
+	}
+}
