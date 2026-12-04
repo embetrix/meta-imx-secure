@@ -21,12 +21,12 @@ Usage: $0 [options]
   --ahab-type TYPE     secp256r1, prime256v1, secp384r1 (default), secp521r1,
                        rsa2048, rsa3072 or rsa4096
   --ahab-pqc-type TYPE none (default), mldsa65 or mldsa87
-  --fit-type TYPE      rsa2048 (default), rsa3072 or rsa4096
-  --modsign-type TYPE  secp256r1, prime256v1 (default), secp384r1, secp521r1,
+  --fit-type TYPE      rsa2048, rsa3072 (default) or rsa4096
+  --modsign-type TYPE  secp256r1, prime256v1, secp384r1 (default), secp521r1,
                        rsa2048, rsa3072 or rsa4096
-  --ima-type TYPE      Same choices as --modsign-type (default: prime256v1)
+  --ima-type TYPE      Same choices as --modsign-type (default: secp384r1)
   --avb-type TYPE      rsa2048, rsa4096 (default) or rsa8192
-  --swupdate-type TYPE Same choices as --modsign-type (default: prime256v1)
+  --swupdate-type TYPE Same choices as --modsign-type (default: secp384r1)
   -h, --help           Show this help
 
 AHAB_KEY_TYPE, AHAB_PQC_TYPE, FIT_KEY_TYPE, MODSIGN_KEY_TYPE,
@@ -37,7 +37,7 @@ Files use role/role-algorithm.key and .crt names, or ahab/srkN-algorithm.key and
 Certificates use PEM, except IMA which uses DER
 The SSH CA uses Ed25519 keys in OpenSSH format
 The kas fragment sets the AVB algorithm to match the key size
-SWUpdate uses a separate CMS key (ECDSA P-256 by default) and AES-256 payload key
+SWUpdate uses a separate CMS key (ECDSA P-384 by default) and AES-256 payload key
 Choose AHAB key types supported by your target SoC and revision
 PQC keys need OpenSSL with ML-DSA seed-format support
 EOF
@@ -61,12 +61,12 @@ parse_options() {
     KEY_DIR=imx-secure-keys
     KAS_FRAGMENT=kas-signing-keys.yml
     AHAB_KEY_TYPE=${AHAB_KEY_TYPE:-secp384r1}
-    FIT_KEY_TYPE=${FIT_KEY_TYPE:-rsa2048}
+    FIT_KEY_TYPE=${FIT_KEY_TYPE:-rsa3072}
     AHAB_PQC_TYPE=${AHAB_PQC_TYPE:-none}
-    MODSIGN_KEY_TYPE=${MODSIGN_KEY_TYPE:-prime256v1}
-    IMA_KEY_TYPE=${IMA_KEY_TYPE:-prime256v1}
+    MODSIGN_KEY_TYPE=${MODSIGN_KEY_TYPE:-secp384r1}
+    IMA_KEY_TYPE=${IMA_KEY_TYPE:-secp384r1}
     AVB_KEY_TYPE=${AVB_KEY_TYPE:-rsa4096}
-    SWUPDATE_KEY_TYPE=${SWUPDATE_KEY_TYPE:-prime256v1}
+    SWUPDATE_KEY_TYPE=${SWUPDATE_KEY_TYPE:-secp384r1}
     while [ "$#" -gt 0 ]; do
         case "$1" in
             -h|--help) usage; exit 0 ;;

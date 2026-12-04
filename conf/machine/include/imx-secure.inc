@@ -42,7 +42,7 @@ MACHINE_EXTRA_RDEPENDS:append = " \
 UBOOT_SIGN_ENABLE ?= "${@d.getVar('IMX_SIGN_ENABLE') or '0'}"
 UBOOT_SIGN_KEYDIR ?= ""
 UBOOT_SIGN_KEYNAME ?= "fit"
-FIT_SIGN_ALG ?= "rsa2048"
+FIT_SIGN_ALG ?= "rsa3072"
 FIT_SIGN_INDIVIDUAL = "0"
 
 # AHAB wrapper for the signed FIT
