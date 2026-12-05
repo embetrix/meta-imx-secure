@@ -61,7 +61,7 @@ ssh root@<device-ip>
 For a production image, first sign your public key with the SSH CA key from [key generation](building-images.md#2-generate-signing-keys):
 
 ```sh
-ssh-keygen -s imx-secure-keys/ssh-ca/ssh-ca-ed25519.key \
+ssh-keygen -s imx-secure-keys/ssh-ca/ssh-ca-ecdsa384.key \
     -I developer -n root -V +1h ~/.ssh/id_ed25519.pub
 ```
 

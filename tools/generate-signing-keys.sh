@@ -35,7 +35,7 @@ Command-line options override these defaults
 
 Files use role/role-algorithm.key and .crt names, or ahab/srkN-algorithm.key and .pub
 Certificates use PEM, except IMA which uses DER
-The SSH CA uses Ed25519 keys in OpenSSH format
+The SSH CA uses ECDSA P-384 keys in OpenSSH format
 The kas fragment sets the AVB algorithm to match the key size
 SWUpdate uses a separate CMS key (ECDSA P-384 by default) and AES-256 payload key
 Choose AHAB key types supported by your target SoC and revision
@@ -108,7 +108,7 @@ parse_options() {
     MODSIGN_BASE=modsign/modsign-$MODSIGN_KEY_TYPE
     IMA_BASE=ima/ima-$IMA_KEY_TYPE
     AVB_BASE=avb/avb-$AVB_KEY_TYPE
-    SSH_CA_BASE=ssh-ca/ssh-ca-ed25519
+    SSH_CA_BASE=ssh-ca/ssh-ca-ecdsa384
     SWUPDATE_BASE=swupdate/swupdate-$SWUPDATE_KEY_TYPE
 }
 
@@ -166,7 +166,7 @@ $FIT_BASE|$FIT_KEY_TYPE|PEM|i.MX FIT signing|
 $MODSIGN_BASE|$MODSIGN_KEY_TYPE|PEM|i.MX module signing|codeSigning
 $IMA_BASE|$IMA_KEY_TYPE|DER|i.MX IMA-EVM signing|codeSigning
 $AVB_BASE|$AVB_KEY_TYPE|PEM|i.MX AVB signing|codeSigning
-$SSH_CA_BASE|ed25519|SSH|i.MX SSH CA|
+$SSH_CA_BASE|ecdsa384|SSH|i.MX SSH CA|
 $SWUPDATE_BASE|$SWUPDATE_KEY_TYPE|PEM|i.MX SWUpdate signing|emailProtection
 EOF
 )
@@ -175,8 +175,8 @@ generate_private() (
     key_type=$1
     output=$2
     case "$key_type" in
-        ed25519)
-            ssh-keygen -q -t ed25519 -N "" -C "Embetrix i.MX SSH CA" -f "$output"
+        ecdsa384)
+            ssh-keygen -q -t ecdsa -b 384 -N "" -C "Embetrix i.MX SSH CA" -f "$output"
             rm "$output.pub"
             exit 0 ;;
         prime256v1|secp384r1|secp521r1)
@@ -193,11 +193,11 @@ generate_private() (
 check_private() (
     private=$1
     key_type=$2
-    if [ "$key_type" = ed25519 ]; then
+    if [ "$key_type" = ecdsa384 ]; then
         ssh-keygen -y -P "" -f "$private" > "$TEMP_DIR/derived.pub" ||
             die "Invalid or encrypted SSH CA private key: $private"
         read -r public_type public_data < "$TEMP_DIR/derived.pub"
-        [ "$public_type" = ssh-ed25519 ] || die "$private must use ed25519"
+        [ "$public_type" = ecdsa-sha2-nistp384 ] || die "$private must use ECDSA P-384"
         exit 0
     fi
     openssl pkey -in "$private" -passin pass: -check -noout >/dev/null ||
