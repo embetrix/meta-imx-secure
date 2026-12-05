@@ -48,6 +48,8 @@ Default accounts for development login:
 
 Set `IMX_USER_PASSWD_HASH` and `ROOT_USER_PASSWD_HASH` to use your own password hashes. The `prod` profile disables SSH password login and serial login.
 
+Both profiles require `mlkem768x25519-sha256` hybrid post-quantum key exchange. Use a client that supports it such as OpenSSH 9.9 or newer.
+
 ### Development login
 
 ```sh

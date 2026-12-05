@@ -32,6 +32,12 @@ do_install[file-checksums] += "${@'${OPENSSH_CA_PUBKEY}:True' if d.getVar('IMX_S
 
 do_install:append () {
 
+	# Require hybrid post-quantum key exchange
+	for cfg in ${D}${sysconfdir}/ssh/sshd_config ${D}${sysconfdir}/ssh/sshd_config_readonly; do
+		[ -e "$cfg" ] || continue
+		sed -i '1i KexAlgorithms mlkem768x25519-sha256' "$cfg"
+	done
+
 	if [ "${IMX_SECURITY_PROFILE}" = "prod" ]; then
 		for cfg in ${D}${sysconfdir}/ssh/sshd_config ${D}${sysconfdir}/ssh/sshd_config_readonly; do
 			[ -e "$cfg" ] || continue
