@@ -20,7 +20,7 @@ SRC_URI:append = " file://fit.cfg \
                    file://mmc-boot-parts.cfg \
                    file://${IMX_FIT_BOOT_CONFIG} \
                    file://fit-boot.dtsi.in \
-                   ${@bb.utils.contains('UBOOT_SIGN_ENABLE', '1', 'file://0001-bootm-always-verify-signed-fit.patch', '', d)} \
+                   ${@bb.utils.contains('UBOOT_SIGN_ENABLE', '1', 'file://fit-sign.cfg file://0001-bootm-always-verify-signed-fit.patch', '', d)} \
                    file://0002-spl-print-container-software-version.patch \
                    file://0004-imx-select-mmc-boot-partition.patch"
 
