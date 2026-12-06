@@ -35,6 +35,7 @@ EXTRA_OECMAKE = " \
     -DPQC_TA_CROSS_COMPILE=${PQC_TA_CROSS_COMPILE} \
     -DPQC_TA_INSTALL_DIR=${nonarch_base_libdir}/optee_armtz \
     -DPQC_LEANCRYPTO_ASM=ON \
+    -DPQC_MAX_CHUNK_SIZE=65536 \
 "
 
 # Keep Linux flags out of the TA build, which uses the devkit's ABI settings
