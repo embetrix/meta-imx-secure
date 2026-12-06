@@ -58,11 +58,17 @@ ssh root@<device-ip>
 
 ### Production login
 
-For a production image, first sign your public key with the SSH CA key from [key generation](building-images.md#2-generate-signing-keys):
+Create a P-384 client key on the host if you do not already have one:
+
+```sh
+ssh-keygen -t ecdsa -b 384 -f ~/.ssh/id_ecdsa384
+```
+
+Sign its public key with the SSH CA key from [key generation](building-images.md#2-generate-signing-keys):
 
 ```sh
 ssh-keygen -s imx-secure-keys/ssh-ca/ssh-ca-ecdsa384.key \
-    -I developer -n root -V +1h ~/.ssh/id_ed25519.pub
+    -I developer -n root -V +1h ~/.ssh/id_ecdsa384.pub
 ```
 
 This issues a client SSH certificate valid for one hour. Keep validity as short as your work allows.
@@ -72,7 +78,7 @@ This issues a client SSH certificate valid for one hour. Keep validity as short 
 Then connect using the matching private key:
 
 ```sh
-ssh -i ~/.ssh/id_ed25519 root@<device-ip>
+ssh -i ~/.ssh/id_ecdsa384 root@<device-ip>
 ```
 
 In production images, the SSH service waits for time synchronization. Ensure the device can reach its time servers so certificate validity checks use the correct time.
