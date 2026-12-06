@@ -2,9 +2,14 @@
 # Copyright (C) 2026 Embetrix Embedded Systems Solutions <ayoub.zaki@embetrix.com>
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/files:"
-SRC_URI:append = " file://swupdate.cfg"
+SRC_URI:append = " file://swupdate.cfg file://swupdate-optee.conf"
 DEPENDS:append = " p11-kit"
 RDEPENDS:${PN}:append = " libubootenv-config"
+
+do_install:append() {
+    install -D -m 0644 ${UNPACKDIR}/swupdate-optee.conf \
+        ${D}${systemd_system_unitdir}/swupdate.service.d/optee.conf
+}
 
 python imx_install_swupdate_keys() {
     import os
@@ -46,4 +51,4 @@ python imx_install_swupdate_keys() {
 
 do_install[postfuncs] += "imx_install_swupdate_keys"
 do_install[file-checksums] += "${@imx_swupdate_key_checksums(d)}"
-FILES:${PN}:append = " ${sysconfdir}/swupdate ${sysconfdir}/hwrevision"
+FILES:${PN}:append = " ${sysconfdir}/swupdate ${sysconfdir}/hwrevision ${systemd_system_unitdir}/swupdate.service.d"
