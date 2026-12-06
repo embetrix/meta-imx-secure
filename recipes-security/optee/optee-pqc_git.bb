@@ -12,7 +12,7 @@ LIC_FILES_CHKSUM = " \
 
 # The source commit also pins the leancrypto submodule
 SRC_URI = "gitsm://github.com/embetrix/optee-pqc.git;protocol=https;branch=main"
-SRCREV = "3907f51f23ca26add247aadba553b3db9eb79819"
+SRCREV = "cfcdb39458d5e6cc7dd14652e0964b14d5981559"
 PV = "0.1+git"
 
 inherit cmake python3native features_check
