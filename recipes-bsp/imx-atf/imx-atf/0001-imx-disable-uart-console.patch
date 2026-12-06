@@ -1,4 +1,5 @@
 From: Ayoub Zaki <ayoub.zaki@embetrix.com>
+Date: Thu, 29 Oct 2026 13:16:47 +0100
 Subject: [PATCH] imx: disable the UART console for production
 
 Skip UART console registration on i.MX91, i.MX93 and the shared i.MX9

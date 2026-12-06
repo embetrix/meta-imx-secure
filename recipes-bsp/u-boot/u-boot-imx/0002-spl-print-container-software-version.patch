@@ -1,4 +1,5 @@
 From: Ayoub Zaki <ayoub.zaki@embetrix.com>
+Date: Sat, 31 Oct 2026 13:04:01 +0100
 Subject: [PATCH] spl: print the loaded i.MX container software version
 
 Print the version from the container header after its images load

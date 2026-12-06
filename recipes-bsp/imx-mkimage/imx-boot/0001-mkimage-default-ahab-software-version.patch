@@ -1,4 +1,5 @@
 From: Ayoub Zaki <ayoub.zaki@embetrix.com>
+Date: Sat, 31 Oct 2026 13:30:25 +0100
 Subject: [PATCH] mkimage: allow a default AHAB container software version
 
 Many boot targets omit -sw_version for the ROM-loaded OEM container or
