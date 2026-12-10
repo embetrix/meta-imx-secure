@@ -23,7 +23,8 @@ SRC_URI:append = " file://fit.cfg \
                    ${@bb.utils.contains('UBOOT_SIGN_ENABLE', '1', 'file://fit-sign.cfg file://0001-bootm-always-verify-signed-fit.patch', '', d)} \
                    file://0002-spl-print-container-software-version.patch \
                    file://0004-imx-select-mmc-boot-partition.patch \
-                   file://0005-imx9-fall-back-to-default-environment.patch"
+                   file://0005-imx9-fall-back-to-default-environment.patch \
+                   file://0006-imx95-detect-mmc-with-default-environment.patch"
 
 # Provide a fresh KASLR seed from ELE on i.MX9
 SRC_URI:append:mx9-generic-bsp = " file://rng-ele.cfg \
