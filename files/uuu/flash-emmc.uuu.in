@@ -10,6 +10,7 @@ SDPV: write -f @BOOTLOADER@ -skipspl -scanlimited 0x800000
 SDPV: jump -scanlimited 0x800000
 
 # Select the eMMC user area
+FB: ucmd setenv target_ubootdev ${emmc_dev}
 FB: ucmd setenv fastboot_dev mmc
 FB: ucmd setenv mmcdev ${emmc_dev}
 FB: ucmd mmc dev ${emmc_dev} 0
