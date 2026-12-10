@@ -3,10 +3,10 @@
 
 DEPENDS:append = " smw ${@bb.utils.contains('IMX_SECURITY_PROFILE', 'dev', 'optee-pqc', '', d)}"
 
-# Log only core and TA errors in development builds, stay silent in production
+# Enable core debug logs in production test builds and TA errors in both profiles
 EXTRA_OEMAKE:append = " \
-    CFG_TEE_CORE_LOG_LEVEL=${@bb.utils.contains('IMX_SECURITY_PROFILE', 'dev', '1', '0', d)} \
-    CFG_TEE_TA_LOG_LEVEL=${@bb.utils.contains('IMX_SECURITY_PROFILE', 'dev', '1', '0', d)} \
+    CFG_TEE_CORE_LOG_LEVEL=${@bb.utils.contains('IMX_SECURITY_PROFILE', 'prod', '3', '1', d)} \
+    CFG_TEE_TA_LOG_LEVEL=1 \
 "
 
 # Allow insecure fallbacks only in development builds
