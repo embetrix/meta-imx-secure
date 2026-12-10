@@ -1,0 +1,99 @@
+From: Ayoub Zaki <ayoub.zaki@embetrix.com>
+Date: Thu, 10 Dec 2026 19:09:13 +0100
+Subject: [PATCH] imx9: detect the boot mmc with the built-in environment
+
+disabling mmc environment storage skips board setup on imx91 and imx95
+and boot-device detection on imx95. keep both enabled with the built-in
+environment so emmc boot does not use the sd default.
+
+Upstream-Status: Pending
+Signed-off-by: Ayoub Zaki <ayoub.zaki@embetrix.com>
+---
+diff --git a/arch/arm/mach-imx/imx9/scmi/soc.c b/arch/arm/mach-imx/imx9/scmi/soc.c
+--- a/arch/arm/mach-imx/imx9/scmi/soc.c
++++ b/arch/arm/mach-imx/imx9/scmi/soc.c
+@@ -208,11 +208,17 @@
+ 	return;
+ }
+ 
+-#if IS_ENABLED(CONFIG_ENV_IS_IN_MMC)
++#if IS_ENABLED(CONFIG_ENV_IS_IN_MMC) || IS_ENABLED(CONFIG_ENV_IS_NOWHERE)
+ __weak int board_mmc_get_env_dev(int devno)
+ {
+ 	return devno;
+ }
++
++#ifdef CONFIG_ENV_MMC_DEVICE_INDEX
++#define IMX9_MMC_ENV_DEV CONFIG_ENV_MMC_DEVICE_INDEX
++#else
++#define IMX9_MMC_ENV_DEV 0
++#endif
+ 
+ int mmc_get_env_dev(void)
+ {
+@@ -237,7 +243,7 @@
+ 		ret = scmi_get_rom_data(rdata);
+ 		if (ret != 0) {
+ 			puts("SCMI: failure at rom_boot_info\n");
+-			return CONFIG_ENV_MMC_DEVICE_INDEX;
++			return IMX9_MMC_ENV_DEV;
+ 		}
+ 	}
+ 	boot_type = rdata->boot_dev_type;
+@@ -248,7 +254,7 @@
+ 
+ 	/* If not boot from sd/mmc, use default value */
+ 	if (boot_type != BOOT_TYPE_SD && boot_type != BOOT_TYPE_MMC)
+-		return env_get_ulong("mmcdev", 10, CONFIG_ENV_MMC_DEVICE_INDEX);
++		return env_get_ulong("mmcdev", 10, IMX9_MMC_ENV_DEV);
+ 
+ 	return board_mmc_get_env_dev(boot_instance);
+ }
+diff --git a/board/nxp/imx91_frdm/imx91_frdm.c b/board/nxp/imx91_frdm/imx91_frdm.c
+--- a/board/nxp/imx91_frdm/imx91_frdm.c
++++ b/board/nxp/imx91_frdm/imx91_frdm.c
+@@ -342,7 +342,7 @@
+ 
+ int board_late_init(void)
+ {
+-#ifdef CONFIG_ENV_IS_IN_MMC
++#if CONFIG_IS_ENABLED(ENV_IS_IN_MMC) || CONFIG_IS_ENABLED(ENV_IS_NOWHERE)
+ 	board_late_mmc_env_init();
+ #endif
+ 
+diff --git a/board/nxp/imx91_evk/imx91_evk.c b/board/nxp/imx91_evk/imx91_evk.c
+--- a/board/nxp/imx91_evk/imx91_evk.c
++++ b/board/nxp/imx91_evk/imx91_evk.c
+@@ -324,7 +324,7 @@
+ 
+ int board_late_init(void)
+ {
+-#ifdef CONFIG_ENV_IS_IN_MMC
++#if CONFIG_IS_ENABLED(ENV_IS_IN_MMC) || CONFIG_IS_ENABLED(ENV_IS_NOWHERE)
+ 	board_late_mmc_env_init();
+ #endif
+ 
+diff --git a/board/nxp/imx95_frdm/imx95_frdm.c b/board/nxp/imx95_frdm/imx95_frdm.c
+--- a/board/nxp/imx95_frdm/imx95_frdm.c
++++ b/board/nxp/imx95_frdm/imx95_frdm.c
+@@ -481,7 +481,7 @@
+ 
+ int board_late_init(void)
+ {
+-	if (IS_ENABLED(CONFIG_ENV_IS_IN_MMC))
++	if (IS_ENABLED(CONFIG_ENV_IS_IN_MMC) || IS_ENABLED(CONFIG_ENV_IS_NOWHERE))
+ 		board_late_mmc_env_init();
+ 
+ 	env_set("sec_boot", "no");
+diff --git a/board/nxp/imx95_evk/imx95_evk.c b/board/nxp/imx95_evk/imx95_evk.c
+--- a/board/nxp/imx95_evk/imx95_evk.c
++++ b/board/nxp/imx95_evk/imx95_evk.c
+@@ -416,7 +416,7 @@
+ 
+ int board_late_init(void)
+ {
+-	if (IS_ENABLED(CONFIG_ENV_IS_IN_MMC))
++	if (IS_ENABLED(CONFIG_ENV_IS_IN_MMC) || IS_ENABLED(CONFIG_ENV_IS_NOWHERE))
+ 		board_late_mmc_env_init();
+ 
+ 	env_set("sec_boot", "no");
