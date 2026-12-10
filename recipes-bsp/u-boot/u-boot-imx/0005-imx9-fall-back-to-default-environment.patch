@@ -1,0 +1,27 @@
+From: Ayoub Zaki <ayoub.zaki@embetrix.com>
+Date: Thu, 10 Dec 2026 18:38:49 +0100
+Subject: [PATCH] imx9: fall back to the built-in environment
+
+On SCMI platforms, MMC and QSPI boot stop before serial initialization
+when their environment backend is disabled. Fall back to the built-in
+environment when enabled.
+
+Upstream-Status: Pending
+Signed-off-by: Ayoub Zaki <ayoub.zaki@embetrix.com>
+---
+ arch/arm/mach-imx/imx9/scmi/soc.c | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/arch/arm/mach-imx/imx9/scmi/soc.c b/arch/arm/mach-imx/imx9/scmi/soc.c
+--- a/arch/arm/mach-imx/imx9/scmi/soc.c
++++ b/arch/arm/mach-imx/imx9/scmi/soc.c
+@@ -2188,6 +2188,9 @@ enum env_location arch_env_get_location(enum env_operation op, int prio)
+ 		break;
+ 	}
+ 
++	if (env_loc == ENVL_UNKNOWN && IS_ENABLED(CONFIG_ENV_IS_NOWHERE))
++		env_loc = ENVL_NOWHERE;
++
+ 	return env_loc;
+ }
+ 
