@@ -18,6 +18,7 @@ SRC_URI += " \
             file://squashfs.cfg \
             file://hwrng.cfg \
             file://netfilter.cfg \
+            file://ipsec.cfg \
             file://crypto.cfg \
             file://rpmb.cfg \
             file://kmod-sign.cfg \
