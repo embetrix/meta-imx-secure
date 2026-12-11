@@ -14,8 +14,3 @@ do_install:append() {
 PACKAGES =+ "${PN}-early-ta"
 FILES:${PN}-early-ta = "${datadir}/optee-smw/${SMW_TA_UUID}.stripped.elf"
 INHIBIT_PACKAGE_STRIP_FILES = "${PKGD}${datadir}/optee-smw/${SMW_TA_UUID}.stripped.elf"
-
-# Keep backend configs with the runtime library instead of the tests !
-FILES:${PN}-tests:remove = "${datadir}/${BPN}/*"
-FILES:${PN}-tests += "${datadir}/${BPN}/tests ${datadir}/${BPN}/pkcs11"
-FILES:${PN} += "${datadir}/${BPN}"
