@@ -31,4 +31,5 @@ RDEPENDS:${PN} = " \
     leancrypto \
     leancrypto-module \
     libubootenv-bin \
+    strongswan \
     "
