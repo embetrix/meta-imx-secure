@@ -3,7 +3,7 @@
 [![BitBake parse](https://github.com/embetrix/meta-imx-secure/actions/workflows/bitbake-parse.yml/badge.svg?branch=wrynose)](https://github.com/embetrix/meta-imx-secure/actions/workflows/bitbake-parse.yml?query=branch%3Awrynose)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](COPYING.MIT)
 
-A Yocto layer that extends the NXP i.MX BSP with secure boot, encrypted and verified storage, integrity checks and kernel and userspace hardening.
+An OpenEmbedded security companion layer for [meta-freescale](https://github.com/Freescale/meta-freescale) that provides an integrated security architecture for Linux products based on NXP i.MX.
 
 > **NOTE:**
 > Using this layer does not automatically perform irreversible provisioning. Secure boot requires OEM SRK hash fuse programming and device lifecycle closure. Storage rollback protection requires RPMB key provisioning and RPMB storage enabled. Signed images alone do not secure the device.
