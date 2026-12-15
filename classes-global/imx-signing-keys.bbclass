@@ -161,6 +161,8 @@ def imx_pkcs11_role(d):
         role = "fit"
     elif bb.data.inherits_class("kernel-modsign", d) or bb.data.inherits_class("module", d):
         role = "modsign"
+    elif bb.data.inherits_class("image", d) and bb.utils.contains("DISTRO_FEATURES", "ima", True, False, d):
+        role = "ima"
     else:
         return ""
     return bb.utils.contains("IMX_PKCS11_ROLES", role, role, "", d)
