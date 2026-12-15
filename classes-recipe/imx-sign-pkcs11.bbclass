@@ -19,6 +19,12 @@ python () {
         d.setVar("FIT_KERNEL_SIGN_KEYDIR", "${UBOOT_SIGN_KEYDIR}")
         d.setVar("FIT_KERNEL_SIGN_KEYNAME", "${UBOOT_SIGN_KEYNAME}")
         d.setVar("IMX_PKCS11_KEY", "${UBOOT_SIGN_KEYDIR}/${UBOOT_SIGN_KEYNAME}.key")
+    elif role == "modsign":
+        if bb.data.inherits_class("module", d):
+            # External modules use the kernel's shared key in their own sysroot
+            d.appendVarFlag("do_install", "prefuncs", " signing_prepare")
+        else:
+            d.setVar("MODSIGN_PRIVKEY", "${IMX_PKCS11_KEY}")
     else:
         bb.fatal("Unsupported PKCS#11 signing recipe: %s" % d.getVar("PN"))
 }

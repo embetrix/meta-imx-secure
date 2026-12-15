@@ -5,6 +5,8 @@ FILESEXTRAPATHS:prepend := "${THISDIR}/linux:"
 
 # Sign kernel modules
 inherit kernel-modsign
+do_configure[prefuncs] += "${IMX_PKCS11_PREPARE}"
+do_configure[file-checksums] += "${MODSIGN_X509}:True ${IMA_EVM_X509}:True"
 
 # Trust the IMA/EVM and AVB certificates
 KERNEL_TRUSTED_KEYS = "${AVB_X509} ${IMA_EVM_X509}"

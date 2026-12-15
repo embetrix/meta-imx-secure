@@ -159,6 +159,8 @@ python imx_check_fit_signing_keys() {
 def imx_pkcs11_role(d):
     if bb.utils.contains("IMX_FIT_SIGN_ENABLE", "1", True, False, d):
         role = "fit"
+    elif bb.data.inherits_class("kernel-modsign", d) or bb.data.inherits_class("module", d):
+        role = "modsign"
     else:
         return ""
     return bb.utils.contains("IMX_PKCS11_ROLES", role, role, "", d)
