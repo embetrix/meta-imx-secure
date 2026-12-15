@@ -15,7 +15,7 @@ pipeline {
         choice choices: ['dev', 'prod'], description: 'select security profile', name: 'SECURITY_PROFILE'
         choice choices: ['no', 'yes'], description: 'clean workspace before building', name: 'CLEAN'
         string defaultValue: '7e17c332-9a25-4c95-90a7-f487ebf44714', description: 'i.MX secure boot signing keys', name: 'SIGNING_KEYS_CREDENTIAL'
-        booleanParam defaultValue: false, description: 'use SoftHSM signing keys', name: 'AHAB_SOFTHSM'
+        booleanParam defaultValue: false, description: 'use SoftHSM signing keys', name: 'USE_SOFTHSM'
     }
 
     environment {
@@ -43,7 +43,7 @@ pipeline {
                 sh 'tools/generate-signing-keys.sh'
                 script {
                     env.KAS_BUILD_CONFIG = 'kas-imx-secure.yml:kas-signing-keys.yml'
-                    if (params.AHAB_SOFTHSM) {
+                    if (params.USE_SOFTHSM) {
                         sh '''
                             set -eu
                             if [ ! -d imx-softhsm-keys ] || [ ! -f kas-softhsm-keys.yml ]; then
