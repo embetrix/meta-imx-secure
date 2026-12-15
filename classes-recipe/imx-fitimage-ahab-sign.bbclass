@@ -9,11 +9,6 @@
 
 inherit imx-ahab-sign-common
 
-IMX_FIT_AHAB_LOAD_ADDRESS ??= ""
-IMX_FIT_AHAB_CORE ??= "cortex-a55"
-IMX_FIT_AHAB_CORE:mx8ulp-generic-bsp = "cortex-a35-1"
-IMX_FIT_AHAB_CORE:mx8x-generic-bsp = "cortex-a35"
-IMX_FIT_AHAB_CORE:mx8qm-generic-bsp = "cortex-a72"
 IMX_FIT_AHAB_SW_VERSION ??= "1"
 IMX_FIT_AHAB_OUTPUT_DIR = "${WORKDIR}/fit-ahab"
 

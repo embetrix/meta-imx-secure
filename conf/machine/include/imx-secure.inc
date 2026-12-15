@@ -40,7 +40,14 @@ FIT_SIGN_INDIVIDUAL = "0"
 IMX_FIT_AHAB_ENABLE ?= "${@bb.utils.contains('IMX_SIGN_ENABLE', '1', \
     '1' if d.getVar('IMX_FIT_AHAB_LOAD_ADDRESS') else '0', '0', d)}"
 
+# AHAB FIT target cores
+IMX_FIT_AHAB_CORE ??= "cortex-a55"
+IMX_FIT_AHAB_CORE:mx8ulp-generic-bsp = "cortex-a35-1"
+IMX_FIT_AHAB_CORE:mx8x-generic-bsp = "cortex-a35"
+IMX_FIT_AHAB_CORE:mx8qm-generic-bsp = "cortex-a72"
+
 # AHAB FIT destination addresses
+IMX_FIT_AHAB_LOAD_ADDRESS ??= ""
 IMX_FIT_AHAB_LOAD_ADDRESS:mx8qm-generic-bsp  ?= "0x90000000"
 IMX_FIT_AHAB_LOAD_ADDRESS:mx8qxp-generic-bsp ?= "0x90000000"
 IMX_FIT_AHAB_LOAD_ADDRESS:mx8dxl-generic-bsp ?= "0x90000000"
