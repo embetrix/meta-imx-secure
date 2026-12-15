@@ -57,7 +57,7 @@ Open a pull request to add a tested board.
 | Guide | Description |
 | --- | --- |
 | [Building images](docs/building-images.md) | Host tools, signing keys, profiles, kas builds and build artifacts |
-| [HSM signing](docs/hsm-signing.md) | AHAB signing with PKCS#11 key references and HSM keys |
+| [HSM signing](docs/hsm-signing.md) | PKCS#11 signing with SoftHSM or a hardware HSM |
 | [Device setup](docs/device-setup.md) | SD card and eMMC flashing, development login and SSH certificates |
 | [Boot flow](docs/boot-flow.md) | Boot authentication, A/B slot selection and initramfs |
 | [Partitioning](docs/partitioning.md) | Disk offsets, partition sizes and mount points |
