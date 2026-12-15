@@ -16,6 +16,8 @@ def imx_fit_key_checksums(d, prefix="UBOOT_SIGN"):
 
     if d.getVar(prefix + "_ENABLE") != "1":
         return ""
+    if d.getVarFlag("SIGNING_PKCS11_URI", "fit"):
+        return (d.getVar("IMX_FIT_SIGN_CERT") or "") + ":True"
     return " ".join(os.path.join(d.getVar(prefix + "_KEYDIR"),
                                  d.getVar(prefix + "_KEYNAME") + suffix) + ":True"
                     for suffix in (".key", ".crt"))
@@ -29,12 +31,23 @@ def imx_validate_fit_signing_keys(d, prefix="UBOOT_SIGN"):
         return
     if enabled != "1":
         bb.fatal("%s_ENABLE must be 0 or 1" % prefix)
-    keydir = d.getVar(prefix + "_KEYDIR") or ""
     keyname = d.getVar(prefix + "_KEYNAME") or ""
-    if not os.path.isabs(keydir) or any(c.isspace() for c in keydir) or ":" in keydir:
-        bb.fatal("%s_KEYDIR must be an absolute path without spaces or colons" % prefix)
     if not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*", keyname):
         bb.fatal("%s_KEYNAME must be a filename without a path" % prefix)
+    if d.getVarFlag("SIGNING_PKCS11_URI", "fit"):
+        if d.getVar("FIT_SIGN_ALG") not in ("rsa2048", "rsa3072", "rsa4096"):
+            bb.fatal("PKCS#11 FIT signing supports rsa2048, rsa3072 or rsa4096")
+        if d.getVar("FIT_GENERATE_KEYS") == "1" or d.getVar("FIT_SIGN_INDIVIDUAL") == "1":
+            bb.fatal("PKCS#11 FIT signing requires FIT_GENERATE_KEYS = 0 and FIT_SIGN_INDIVIDUAL = 0")
+        path = d.getVar("IMX_FIT_SIGN_CERT") or ""
+        if not os.path.isabs(path) or any(c.isspace() for c in path) or ":" in path:
+            bb.fatal("IMX_FIT_SIGN_CERT must be an absolute path without spaces or colons")
+        if not os.path.isfile(path) or not os.access(path, os.R_OK) or not os.path.getsize(path):
+            bb.fatal("Missing, empty or unreadable FIT certificate: %s" % path)
+        return
+    keydir = d.getVar(prefix + "_KEYDIR") or ""
+    if not os.path.isabs(keydir) or any(c.isspace() for c in keydir) or ":" in keydir:
+        bb.fatal("%s_KEYDIR must be an absolute path without spaces or colons" % prefix)
     for suffix in (".key", ".crt"):
         path = os.path.join(keydir, keyname + suffix)
         if not os.path.isfile(path) or not os.access(path, os.R_OK) or not os.path.getsize(path):
@@ -131,3 +144,6 @@ python imx_check_signing_flags() {
 python imx_check_fit_signing_keys() {
     imx_validate_fit_signing_keys(e.data)
 }
+
+IMX_FIT_SIGN_PREPARE = ""
+inherit_defer ${@'imx-sign-pkcs11' if d.getVar('IMX_FIT_SIGN_ENABLE') == '1' and d.getVarFlag('SIGNING_PKCS11_URI', 'fit') else ''}

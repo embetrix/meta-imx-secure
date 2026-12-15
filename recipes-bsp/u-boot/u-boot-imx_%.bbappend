@@ -33,6 +33,8 @@ SRC_URI:append:mx9-generic-bsp = " file://rng-ele.cfg \
 # The i.MX95 FRDM defconfig lacks the shared buffer set by the EVK defconfig
 SRC_URI:append:imx95-15x15-lpddr4x-frdm = " file://rng-ele-imx95.cfg"
 
+IMX_FIT_SIGN_ENABLE = "${UBOOT_SIGN_ENABLE}"
+do_uboot_assemble_fitimage[prefuncs] += "${IMX_FIT_SIGN_PREPARE}"
 do_uboot_assemble_fitimage[file-checksums] += "${@imx_fit_key_checksums(d)}"
 
 # Share the signed FIT destination with the U-Boot control DT
