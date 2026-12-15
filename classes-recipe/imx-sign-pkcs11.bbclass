@@ -8,18 +8,31 @@ export OPENSSL_CONF = "${STAGING_LIBDIR_NATIVE}/openssl-provider-signing.cnf"
 export OPENSSL_MODULES = "${STAGING_LIBDIR_NATIVE}/ossl-modules"
 export PKCS11_PROVIDER_MODULE = "${SIGNING_PKCS11_MODULE_${IMX_PKCS11_ROLE}_}"
 
-IMX_PKCS11_ROLE = "fit"
-IMX_FIT_SIGN_PREPARE = "imx_fit_sign_prepare"
+IMX_PKCS11_KEY = "${WORKDIR}/${IMX_PKCS11_ROLE}.key"
+IMX_PKCS11_PREPARE = "imx_pkcs11_prepare"
 
-# Keep token references out of machine and recipe-specific PEM directories
-UBOOT_SIGN_KEYDIR:forcevariable = "${B}/fit-signing"
-FIT_KERNEL_SIGN_KEYDIR:forcevariable = "${UBOOT_SIGN_KEYDIR}"
-FIT_KERNEL_SIGN_KEYNAME:forcevariable = "${UBOOT_SIGN_KEYNAME}"
+python () {
+    role = d.getVar("IMX_PKCS11_ROLE")
+    if role == "fit":
+        # Keep token references out of the local PEM directory
+        d.setVar("UBOOT_SIGN_KEYDIR", "${B}/fit-signing")
+        d.setVar("FIT_KERNEL_SIGN_KEYDIR", "${UBOOT_SIGN_KEYDIR}")
+        d.setVar("FIT_KERNEL_SIGN_KEYNAME", "${UBOOT_SIGN_KEYNAME}")
+        d.setVar("IMX_PKCS11_KEY", "${UBOOT_SIGN_KEYDIR}/${UBOOT_SIGN_KEYNAME}.key")
+    else:
+        bb.fatal("Unsupported PKCS#11 signing recipe: %s" % d.getVar("PN"))
+}
 
-imx_fit_sign_prepare() {
+# signing.bbclass scans this directory even when all keys come from URIs
+signing_prepare:prepend() {
+    install -d "${STAGING_DIR_NATIVE}/var/lib/meta-signing.env.d"
+}
+
+imx_pkcs11_prepare() {
     signing_prepare
-    signing_use_role "${IMX_PKCS11_ROLE}"
-    install -d -m 0700 "${UBOOT_SIGN_KEYDIR}"
-    signing_create_uri_pem "${IMX_PKCS11_ROLE}" "${UBOOT_SIGN_KEYDIR}/${UBOOT_SIGN_KEYNAME}.key"
-    install -m 0644 "${IMX_FIT_SIGN_CERT}" "${UBOOT_SIGN_KEYDIR}/${UBOOT_SIGN_KEYNAME}.crt"
+    if [ "${IMX_PKCS11_ROLE}" = "fit" ]; then
+        install -d -m 0700 "${UBOOT_SIGN_KEYDIR}"
+        install -m 0644 "${IMX_FIT_SIGN_CERT}" "${UBOOT_SIGN_KEYDIR}/${UBOOT_SIGN_KEYNAME}.crt"
+    fi
+    signing_create_uri_pem "${IMX_PKCS11_ROLE}" "${IMX_PKCS11_KEY}"
 }

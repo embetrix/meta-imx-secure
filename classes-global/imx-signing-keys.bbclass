@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (C) 2026 Embetrix Embedded Systems Solutions <ayoub.zaki@embetrix.com>
 
-# Shared AHAB, FIT and SWUpdate key checks
+# Shared signing key checks
 # Generate keys and a kas fragment with tools/generate-signing-keys.sh
 
 def imx_validate_signing_flags(d):
@@ -10,6 +10,16 @@ def imx_validate_signing_flags(d):
         value = d.getVar(name)
         if value is not None and value not in ("0", "1"):
             bb.fatal("%s must be 0 or 1" % name)
+
+def imx_pkcs11_roles(d):
+    import re
+
+    uris = {role: d.getVarFlag("SIGNING_PKCS11_URI", role)
+            for role in d.getVarFlags("SIGNING_PKCS11_URI") or {}}
+    for uri in [d.getVar("SIGNING_PKCS11_URI"), *uris.values()]:
+        if re.search(r"(?:^|[:;?&])pin-value=", uri or "", re.I):
+            bb.fatal("SIGNING_PKCS11_URI must use pin-source instead of pin-value")
+    return " ".join(sorted(role for role, uri in uris.items() if uri))
 
 def imx_fit_key_checksums(d, prefix="UBOOT_SIGN"):
     import os
@@ -139,11 +149,21 @@ imx_check_fit_signing_keys[eventmask] = "bb.event.BuildStarted"
 
 python imx_check_signing_flags() {
     imx_validate_signing_flags(e.data)
+    imx_pkcs11_roles(e.data)
 }
 
 python imx_check_fit_signing_keys() {
     imx_validate_fit_signing_keys(e.data)
 }
 
-IMX_FIT_SIGN_PREPARE = ""
-inherit_defer ${@'imx-sign-pkcs11' if d.getVar('IMX_FIT_SIGN_ENABLE') == '1' and d.getVarFlag('SIGNING_PKCS11_URI', 'fit') else ''}
+def imx_pkcs11_role(d):
+    if bb.utils.contains("IMX_FIT_SIGN_ENABLE", "1", True, False, d):
+        role = "fit"
+    else:
+        return ""
+    return bb.utils.contains("IMX_PKCS11_ROLES", role, role, "", d)
+
+IMX_PKCS11_ROLES = "${@imx_pkcs11_roles(d)}"
+IMX_PKCS11_ROLE = "${@imx_pkcs11_role(d)}"
+IMX_PKCS11_PREPARE = ""
+inherit_defer ${@'imx-sign-pkcs11' if d.getVar('IMX_PKCS11_ROLE') else ''}
