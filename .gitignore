@@ -13,8 +13,8 @@
 
 # Generated signing keys
 /imx-secure-keys/
-/imx-softhsm-ahab/
-/kas-softhsm-ahab.yml
+/imx-softhsm-*/
+/kas-softhsm-*.yml
 
 # Python files
 /.venv/

@@ -2,8 +2,6 @@
 
 [Back to README](../README.md)
 
-Sign AHAB boot images and AHAB-wrapped FIT images through PKCS#11. The private key stays in the token. FIT signature keys are configured separately.
-
 ## Hardware HSM setup
 
 Export the four SRK public keys as `srk0.pub` through `srk3.pub` into `IMX_SIGN_KEYDIR`. Keep this directory separate from keys managed by `tools/generate-signing-keys.sh`.
@@ -18,6 +16,12 @@ IMX_SIGN_SRK_ID = "0"
 IMX_SIGN_PKCS11_URI = "pkcs11:token=boot-signing;object=srk0;id=%01;type=private"
 IMX_SIGN_PKCS11_MODULE = "/opt/hsm/lib/vendor-pkcs11.so"
 IMX_SIGN_PKCS11_PIN_FILE = "/run/secrets/ahab-hsm-pin"
+
+# Optional HSM key for FIT signing
+FIT_SIGN_ALG = "rsa3072"
+IMX_FIT_SIGN_CERT = "/opt/hsm/signing/fit.crt"
+SIGNING_PKCS11_URI[fit] = "pkcs11:token=boot-signing;object=fit;type=private?pin-source=file:/run/secrets/fit-pin"
+SIGNING_PKCS11_MODULE[fit] = "/opt/hsm/lib/vendor-pkcs11.so"
 ```
 
 Use the HSM vendor's PKCS#11 library for the build host. Put only the PIN in the PIN file and restrict access to the build user. Container builds need access to the library, key directory, PIN file and HSM.
@@ -36,28 +40,26 @@ For SoftHSM, set `IMX_SIGN_PKCS11_MODULE = "softhsm"`.
 
 ## SoftHSM example
 
-Install SoftHSM, OpenSC (`pkcs11-tool`) and OpenSSL on the host. From the layer directory, run:
+Install SoftHSM, OpenSC (`pkcs11-tool`), OpenSSL and `pkcs11-provider` on the host. Run the helper from the layer directory.
 
 ```sh
-tools/generate-softhsm-ahab-keys.py
+tools/generate-softhsm-keys.py
 ```
 
-The script uses host tools to create four ECDSA P-384 keys in a new token:
+The script creates four ECDSA P-384 AHAB keys and one RSA-3072 FIT key in a new token.
 
-- `imx-softhsm-ahab/`: token store, public keys, config and random user and SO PIN files
-- `kas-softhsm-ahab.yml`: AHAB signing settings for the build
+- `imx-softhsm-keys/`: token store, AHAB public keys, FIT certificate, config and random user and SO PIN files
+- `kas-softhsm-keys.yml`: signing settings for the build
 
-Use `--ahab-type rsa4096` for RSA or `--module /path/to/libsofthsm2.so` for a custom host library. Existing outputs are never overwritten. Use `--key-dir` and `--kas-fragment` to choose new output paths.
+Existing outputs are never overwritten. Use `--help` for key types and paths.
 
-Build with both signing fragments. `kas-signing-keys.yml` supplies the keys for FIT, module signing, IMA, AVB and SWUpdate. Create it with `tools/generate-signing-keys.sh` if needed:
+If `kas-signing-keys.yml` is missing, run `tools/generate-signing-keys.sh` for the remaining keys. Keep the SoftHSM fragment last. It disables AHAB PQC signing.
 
 ```sh
-kas build kas-imx-secure.yml:kas-signing-keys.yml:kas-softhsm-ahab.yml
+kas build kas-imx-secure.yml:kas-signing-keys.yml:kas-softhsm-keys.yml
 ```
 
-Keep the SoftHSM fragment last so its AHAB settings override the file key settings. It configures AHAB only and disables AHAB PQC signing.
-
-## Limitations
+## AHAB limitations
 
 - ECDSA and RSA-PSS only, with SHA-256, SHA-384 or SHA-512. ML-DSA needs local key files
 - URIs need `type=private`, `token` or `serial`, and `object` or `id`. No query parameters or embedded PINs
