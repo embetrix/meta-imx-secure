@@ -50,22 +50,10 @@ For SoftHSM, set `IMX_SIGN_PKCS11_MODULE = "softhsm"`.
 
 ## SoftHSM example
 
-Install SoftHSM, OpenSC (`pkcs11-tool`), OpenSSL and `pkcs11-provider` on the host. Run the helper from the layer directory.
+If `kas-signing-keys.yml` is missing, run `tools/generate-signing-keys.sh` first.
 
 ```sh
-tools/generate-softhsm-keys.py
-```
-
-The script creates four AHAB keys, a module key and an IMA/EVM key using ECDSA P-384, plus an RSA-3072 FIT key.
-
-- `imx-softhsm-keys/`: token store, AHAB public keys, certificates, config and random user and SO PIN files
-- `kas-softhsm-keys.yml`: signing settings for the build
-
-Existing outputs are never overwritten. Use `--help` for key types and paths.
-
-If `kas-signing-keys.yml` is missing, run `tools/generate-signing-keys.sh` for the remaining keys. Keep the SoftHSM fragment last. It disables AHAB PQC signing.
-
-```sh
+kas shell kas-imx-secure.yml:kas-signing-keys.yml -c "$PWD/tools/generate-softhsm-keys.py"
 kas build kas-imx-secure.yml:kas-signing-keys.yml:kas-softhsm-keys.yml
 ```
 
