@@ -13,6 +13,14 @@ IMX_PKCS11_PREPARE = "imx_pkcs11_prepare"
 
 python () {
     role = d.getVar("IMX_PKCS11_ROLE")
+    # signing.bbclass checks host module paths before the native sysroot exists
+    uri = d.getVarFlag("IMX_SOFTHSM_URI", role)
+    if uri and not d.getVarFlag("SIGNING_PKCS11_URI", role):
+        name = "_SIGNING_PKCS11_URI_%s_" % role
+        d.setVar(name, uri)
+        d.setVarFlag(name, "export", "1")
+        d.setVar("PKCS11_PROVIDER_MODULE", "${STAGING_LIBDIR_NATIVE}/softhsm/libsofthsm2.so")
+
     if role == "fit":
         # Keep token references out of the local PEM directory
         d.setVar("UBOOT_SIGN_KEYDIR", "${B}/fit-signing")
