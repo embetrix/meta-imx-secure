@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (C) 2026 Embetrix Embedded Systems Solutions <ayoub.zaki@embetrix.com>
 
-# Shared AHAB, FIT and SWUpdate key checks
+# Shared signing key checks
 # Generate keys and a kas fragment with tools/generate-signing-keys.sh
 
 def imx_validate_signing_flags(d):
@@ -11,12 +11,25 @@ def imx_validate_signing_flags(d):
         if value is not None and value not in ("0", "1"):
             bb.fatal("%s must be 0 or 1" % name)
 
+def imx_pkcs11_roles(d):
+    import re
+
+    roles = set()
+    for name in ("SIGNING_PKCS11_URI", "IMX_SOFTHSM_URI"):
+        for role in [None, *(d.getVarFlags(name) or {})]:
+            uri = d.getVarFlag(name, role) if role else d.getVar(name)
+            if re.search(r"(?:^|[:;?&])pin-value=", uri or "", re.I):
+                bb.fatal("%s must use pin-source instead of pin-value" % name)
+            if role and uri:
+                roles.add(role)
+    return " ".join(sorted(roles))
+
 def imx_fit_key_checksums(d, prefix="UBOOT_SIGN"):
     import os
 
     if d.getVar(prefix + "_ENABLE") != "1":
         return ""
-    if d.getVarFlag("SIGNING_PKCS11_URI", "fit"):
+    if bb.utils.contains("IMX_PKCS11_ROLES", "fit", True, False, d):
         return (d.getVar("IMX_FIT_SIGN_CERT") or "") + ":True"
     return " ".join(os.path.join(d.getVar(prefix + "_KEYDIR"),
                                  d.getVar(prefix + "_KEYNAME") + suffix) + ":True"
@@ -34,7 +47,7 @@ def imx_validate_fit_signing_keys(d, prefix="UBOOT_SIGN"):
     keyname = d.getVar(prefix + "_KEYNAME") or ""
     if not re.fullmatch(r"[A-Za-z0-9_-][A-Za-z0-9_.-]*", keyname):
         bb.fatal("%s_KEYNAME must be a filename without a path" % prefix)
-    if d.getVarFlag("SIGNING_PKCS11_URI", "fit"):
+    if bb.utils.contains("IMX_PKCS11_ROLES", "fit", True, False, d):
         if d.getVar("FIT_SIGN_ALG") not in ("rsa2048", "rsa3072", "rsa4096"):
             bb.fatal("PKCS#11 FIT signing supports rsa2048, rsa3072 or rsa4096")
         if d.getVar("FIT_GENERATE_KEYS") == "1" or d.getVar("FIT_SIGN_INDIVIDUAL") == "1":
@@ -139,11 +152,25 @@ imx_check_fit_signing_keys[eventmask] = "bb.event.BuildStarted"
 
 python imx_check_signing_flags() {
     imx_validate_signing_flags(e.data)
+    imx_pkcs11_roles(e.data)
 }
 
 python imx_check_fit_signing_keys() {
     imx_validate_fit_signing_keys(e.data)
 }
 
-IMX_FIT_SIGN_PREPARE = ""
-inherit_defer ${@'imx-sign-pkcs11' if d.getVar('IMX_FIT_SIGN_ENABLE') == '1' and d.getVarFlag('SIGNING_PKCS11_URI', 'fit') else ''}
+def imx_pkcs11_role(d):
+    if bb.utils.contains("IMX_FIT_SIGN_ENABLE", "1", True, False, d):
+        role = "fit"
+    elif bb.data.inherits_class("kernel-modsign", d) or bb.data.inherits_class("module", d):
+        role = "modsign"
+    elif bb.data.inherits_class("image", d) and bb.utils.contains("DISTRO_FEATURES", "ima", True, False, d):
+        role = "ima"
+    else:
+        return ""
+    return bb.utils.contains("IMX_PKCS11_ROLES", role, role, "", d)
+
+IMX_PKCS11_ROLES = "${@imx_pkcs11_roles(d)}"
+IMX_PKCS11_ROLE = "${@imx_pkcs11_role(d)}"
+IMX_PKCS11_PREPARE = ""
+inherit_defer ${@'imx-sign-pkcs11' if d.getVar('IMX_PKCS11_ROLE') else ''}

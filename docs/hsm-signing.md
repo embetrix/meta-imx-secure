@@ -22,7 +22,17 @@ FIT_SIGN_ALG = "rsa3072"
 IMX_FIT_SIGN_CERT = "/opt/hsm/signing/fit.crt"
 SIGNING_PKCS11_URI[fit] = "pkcs11:token=boot-signing;object=fit;type=private?pin-source=file:/run/secrets/fit-pin"
 SIGNING_PKCS11_MODULE[fit] = "/opt/hsm/lib/vendor-pkcs11.so"
+
+# Optional kernel module and IMA/EVM keys
+MODSIGN_X509 = "/opt/hsm/signing/modsign.crt"
+SIGNING_PKCS11_URI[modsign] = "pkcs11:token=boot-signing;object=modsign;type=private?pin-source=file:/run/secrets/modsign-pin"
+SIGNING_PKCS11_MODULE[modsign] = "/opt/hsm/lib/vendor-pkcs11.so"
+IMA_EVM_X509 = "/opt/hsm/signing/ima.der"
+SIGNING_PKCS11_URI[ima] = "pkcs11:token=boot-signing;object=ima;type=private?pin-source=file:/run/secrets/ima-pin"
+SIGNING_PKCS11_MODULE[ima] = "/opt/hsm/lib/vendor-pkcs11.so"
 ```
+
+Use PEM certificates for FIT and kernel modules and a DER certificate for IMA/EVM. To use a local key, omit that role's HSM settings and keep the matching local certificate.
 
 Use the HSM vendor's PKCS#11 library for the build host. Put only the PIN in the PIN file and restrict access to the build user. Container builds need access to the library, key directory, PIN file and HSM.
 
@@ -40,22 +50,10 @@ For SoftHSM, set `IMX_SIGN_PKCS11_MODULE = "softhsm"`.
 
 ## SoftHSM example
 
-Install SoftHSM, OpenSC (`pkcs11-tool`), OpenSSL and `pkcs11-provider` on the host. Run the helper from the layer directory.
+If `kas-signing-keys.yml` is missing, run `tools/generate-signing-keys.sh` first.
 
 ```sh
-tools/generate-softhsm-keys.py
-```
-
-The script creates four ECDSA P-384 AHAB keys and one RSA-3072 FIT key in a new token.
-
-- `imx-softhsm-keys/`: token store, AHAB public keys, FIT certificate, config and random user and SO PIN files
-- `kas-softhsm-keys.yml`: signing settings for the build
-
-Existing outputs are never overwritten. Use `--help` for key types and paths.
-
-If `kas-signing-keys.yml` is missing, run `tools/generate-signing-keys.sh` for the remaining keys. Keep the SoftHSM fragment last. It disables AHAB PQC signing.
-
-```sh
+kas shell kas-imx-secure.yml:kas-signing-keys.yml -c "$PWD/tools/generate-softhsm-keys.py"
 kas build kas-imx-secure.yml:kas-signing-keys.yml:kas-softhsm-keys.yml
 ```
 

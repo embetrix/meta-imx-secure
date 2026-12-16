@@ -46,8 +46,8 @@ pipeline {
                     if (params.USE_SOFTHSM) {
                         sh '''
                             set -eu
-                            if [ ! -d imx-softhsm-keys ] || [ ! -f kas-softhsm-keys.yml ]; then
-                                tools/generate-softhsm-keys.py
+                            if [ ! -e imx-softhsm-keys ] && [ ! -e kas-softhsm-keys.yml ]; then
+                                kas shell "$KAS_BUILD_CONFIG" -c "$PWD/tools/generate-softhsm-keys.py"
                             fi
                         '''
                         env.KAS_BUILD_CONFIG += ':kas-softhsm-keys.yml'
