@@ -114,15 +114,21 @@ def generate(args):
                    "--init-pin", "--pin", "env:AHAB_USER_PIN"], env)
     env.pop("AHAB_SO_PIN")
     command += ["--login", "--pin", "env:AHAB_USER_PIN"]
+
+    def generate_key(label, key_id, key_type, directory):
+        run(command + ["--keypairgen", "--key-type", KEY_TYPES[key_type],
+                       "--id", key_id, "--label", label, "--usage-sign", "--sensitive"], env)
+        # OpenSC preserves the named curve required by the Linux X.509 parser
+        der = directory / f"{label}.der"
+        run(command + ["--read-object", "--type", "pubkey", "--id", key_id,
+                       "--output-file", der], env)
+        return der
+
     for index in range(4):
         label, key_id = f"srk{index}", f"{index + 1:02x}"
         print(f"Generating AHAB {label} ({args.ahab_type})", flush=True)
-        run(command + ["--keypairgen", "--key-type", KEY_TYPES[args.ahab_type],
-                       "--id", key_id, "--label", label, "--usage-sign", "--sensitive"], env)
-        der = root / "ahab" / f"{label}.der"
+        der = generate_key(label, key_id, args.ahab_type, root / "ahab")
         public = root / "ahab" / f"{label}.pub"
-        run(command + ["--read-object", "--type", "pubkey", "--id", key_id,
-                       "--output-file", str(der)], env)
         run([openssl, "pkey", "-pubin", "-inform", "DER", "-in", str(der),
              "-out", str(public)], env)
         der.unlink()
@@ -141,6 +147,12 @@ activate = 1
 activate = 1
 pkcs11-module-quirks = no-operation-state no-deinit
 pkcs11-module-cache-keys = false
+[code_signing]
+basicConstraints = critical,CA:FALSE
+keyUsage = digitalSignature
+extendedKeyUsage = critical,codeSigning
+subjectKeyIdentifier = hash
+authorityKeyIdentifier = keyid:always
 """)
     env["OPENSSL_CONF"] = str(provider_config)
     uris = {}
@@ -150,19 +162,17 @@ pkcs11-module-cache-keys = false
         ("ima", "07", args.ima_type, "i.MX IMA-EVM signing", "DER"),
     ):
         print(f"Generating {role} key ({key_type})", flush=True)
-        run(command + ["--keypairgen", "--key-type", KEY_TYPES[key_type],
-                       "--id", key_id, "--label", role, "--usage-sign", "--sensitive"], env)
         (root / role).mkdir(mode=0o700)
+        der = generate_key(role, key_id, key_type, root / role)
         certificate = root / role / f"{role}.crt"
         uris[role] = f"pkcs11:token={args.token_label};object={role};type=private?pin-source=file:{root}/pin"
         extensions = []
         if role in ("modsign", "ima"):
-            extensions = ["-addext", "basicConstraints=critical,CA:FALSE",
-                          "-addext", "keyUsage=digitalSignature",
-                          "-addext", "extendedKeyUsage=critical,codeSigning",
-                          "-addext", "subjectKeyIdentifier=hash"]
-        run([openssl, "req", "-new", "-x509", "-key", uris[role], "-sha256", "-days", "3650",
-             "-subj", f"/CN={subject}/", *extensions, "-outform", fmt, "-out", str(certificate)], env)
+            extensions = ["-extfile", provider_config, "-extensions", "code_signing"]
+        run([openssl, "x509", "-new", "-force_pubkey", der, "-key", uris[role], "-sha256",
+             "-days", "3650", "-subj", f"/CN={subject}/", *extensions, "-outform", fmt,
+             "-out", certificate], env)
+        der.unlink()
 
     # Publish the fragment only after all keys and certificates are ready
     with kas.open("x") as output:
