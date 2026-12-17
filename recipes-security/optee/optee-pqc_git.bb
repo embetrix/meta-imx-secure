@@ -12,7 +12,7 @@ LIC_FILES_CHKSUM = " \
 
 # The source commit also pins the leancrypto submodule
 SRC_URI = "gitsm://github.com/embetrix/optee-pqc.git;protocol=https;branch=main"
-SRCREV = "cfcdb39458d5e6cc7dd14652e0964b14d5981559"
+SRCREV = "cd529d416439fa424f5ead9af766c2da2abc1cb5"
 PV = "0.1+git"
 
 inherit cmake python3native features_check
@@ -31,6 +31,7 @@ PQC_TA_CROSS_COMPILE ?= "${HOST_PREFIX}"
 EXTRA_OECMAKE = " \
     -DPQC_BUILD_CLIENT=ON \
     -DPQC_BUILD_TA=ON \
+    -DPQC_BUILD_TESTS=ON \
     -DPQC_TA_DEV_KIT=${PQC_TA_DEV_KIT} \
     -DPQC_TA_CROSS_COMPILE=${PQC_TA_CROSS_COMPILE} \
     -DPQC_TA_INSTALL_DIR=${nonarch_base_libdir}/optee_armtz \
