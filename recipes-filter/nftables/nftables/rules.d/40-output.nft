@@ -25,9 +25,6 @@ table inet filter {
         # Allowed outbound services
         tcp dport $HTTPS accept
         tcp dport $MQTTS accept
-        # Plain HTTP to CRL server only
-        ip  daddr $CRL4 tcp dport $HTTP accept
-        ip6 daddr $CRL6 tcp dport $HTTP accept
         udp dport $NTP accept
         tcp dport $DNS accept
         udp dport $DNS accept
