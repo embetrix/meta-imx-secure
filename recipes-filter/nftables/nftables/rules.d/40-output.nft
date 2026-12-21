@@ -32,6 +32,10 @@ table inet filter {
         tcp dport $DNS accept
         udp dport $DNS accept
 
+        # mDNS
+        ip daddr 224.0.0.251 udp dport $MDNS accept
+        ip6 daddr ff02::fb udp dport $MDNS accept
+
         # OpenVPN client replies are allowed by established/related above
         udp dport $OPENVPN accept
 

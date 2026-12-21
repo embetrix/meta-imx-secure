@@ -7,6 +7,7 @@
 # Input allows established and related traffic
 # SSH and HTTPS are rate limited to private networks and IPv6 link local addresses
 # Essential ICMP and ICMPv6 traffic and DHCP client replies are allowed
+# Input and output allow mDNS on the IPv4 and IPv6 multicast groups
 #
 # Forward drops all traffic
 #
