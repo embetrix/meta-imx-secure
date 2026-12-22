@@ -12,7 +12,7 @@ Signed-off-by: Ayoub Zaki <ayoub.zaki@embetrix.com>
 diff --git a/arch/arm/mach-imx/imx9/scmi/soc.c b/arch/arm/mach-imx/imx9/scmi/soc.c
 --- a/arch/arm/mach-imx/imx9/scmi/soc.c
 +++ b/arch/arm/mach-imx/imx9/scmi/soc.c
-@@ -208,11 +208,17 @@
+@@ -209,11 +209,17 @@
  	return;
  }
  
@@ -31,7 +31,7 @@ diff --git a/arch/arm/mach-imx/imx9/scmi/soc.c b/arch/arm/mach-imx/imx9/scmi/soc
  
  int mmc_get_env_dev(void)
  {
-@@ -237,7 +243,7 @@
+@@ -238,7 +244,7 @@
  		ret = scmi_get_rom_data(rdata);
  		if (ret != 0) {
  			puts("SCMI: failure at rom_boot_info\n");
@@ -40,7 +40,7 @@ diff --git a/arch/arm/mach-imx/imx9/scmi/soc.c b/arch/arm/mach-imx/imx9/scmi/soc
  		}
  	}
  	boot_type = rdata->boot_dev_type;
-@@ -248,7 +254,7 @@
+@@ -249,7 +255,7 @@
  
  	/* If not boot from sd/mmc, use default value */
  	if (boot_type != BOOT_TYPE_SD && boot_type != BOOT_TYPE_MMC)
