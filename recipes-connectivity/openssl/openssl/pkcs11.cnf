@@ -19,4 +19,5 @@ activate = 1
 [pkcs11_sect]
 module = @libdir@/ossl-modules/pkcs11.so
 pkcs11-module-path = @libdir@/@pkcs11_module@
+pkcs11-module-load-behavior = early
 activate = 1
