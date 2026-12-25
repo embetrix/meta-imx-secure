@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: MIT
+name: Release kas config
+
+on:
+  push:
+    tags: ['*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    if: ${{ !github.event.deleted }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Pin layer commits
+        env:
+          KAS_CLONE_DEPTH: '1'
+        run: |
+          pipx run --spec kas==5.2 kas dump --resolve-refs --resolve-local \
+            --indent 2 kas-imx-secure.yml > "kas-imx-secure-${GITHUB_REF_NAME}.yml"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kas-imx-secure-${{ github.ref_name }}
+          path: kas-imx-secure-${{ github.ref_name }}.yml
+          if-no-files-found: error
