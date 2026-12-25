@@ -93,7 +93,7 @@ RDEPENDS:${PN} += " \
     python3-pyyaml-native \
     python3-requests-native \
     python3-ruamel-yaml-native \
-    python3-setuptools-native (>= 83.0.0) \
+    python3-setuptools-native (>= 82.0.1) \
     python3-setuptools-scm-native \
     python3-typing-extensions-native \
 "

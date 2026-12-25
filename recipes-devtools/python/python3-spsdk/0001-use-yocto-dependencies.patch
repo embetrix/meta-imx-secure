@@ -6,6 +6,7 @@ Subject: [PATCH] spsdk: package image signing tools for Wrynose
 Only install nxpimage and nxpcrypto. Load the EdgeLock transport when its
 CLI option is used so signing does not need libuuu. Wrynose supplies a
 pure Python YAML parser and newer chardet and importlib-metadata.
+Wrynose backports the fix for CVE-2026-59890 to setuptools 82.0.1.
 
 Upstream-Status: Inappropriate [signing-only package]
 
@@ -73,7 +74,8 @@ diff --git a/requirements.txt b/requirements.txt
  ruamel.yaml<1,>=0.17
 -ruamel.yaml.clib!=0.2.13,!=0.2.15,<1  # 0.2.13: missing header files for build, 0.2.15: Black Duck detection issues
  setuptools_scm<10
- setuptools<84,>=83.0.0  # >=83.0.0: fix MANIFEST.in exclusion bypass via Unicode NFC/NFD collision (GHSA / VU#604762)
+-setuptools<84,>=83.0.0  # >=83.0.0: fix MANIFEST.in exclusion bypass via Unicode NFC/NFD collision (GHSA / VU#604762)
++setuptools<84,>=82.0.1
  sly<1
 -spsdk-mcu-link<1,>=0.6.11
 -spsdk-pyocd<1,>=0.2.0
