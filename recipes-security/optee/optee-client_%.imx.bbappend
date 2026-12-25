@@ -10,6 +10,8 @@ EXTRA_OECMAKE:append = " \
 "
 
 SRC_URI += "file://tee-supplicant-storage.conf"
+SRC_URI:append = " ${@bb.utils.contains('IMX_SECURITY_PROFILE', 'dev', \
+    'file://0001-libckteec-add-PKCS-11-v3.2-ML-DSA-and-ML-KEM-support.patch', '', d)}"
 
 do_install:append() {
     install -d ${D}${systemd_system_unitdir}/tee-supplicant@.service.d
