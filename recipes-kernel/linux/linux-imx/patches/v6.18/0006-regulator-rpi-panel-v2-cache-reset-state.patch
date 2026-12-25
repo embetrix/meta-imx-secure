@@ -1,0 +1,41 @@
+From: Ayoub Zaki <ayoub.zaki@embetrix.com>
+Date: Fri, 25 Dec 2026 21:44:27 +0100
+Subject: [PATCH] regulator: rpi-panel-v2: preserve both reset bits on gpio updates
+
+The LCD and GT911 share a reset register. The display MCU needs time
+between selecting a register and reading it. A combined I2C read can
+return stale data and put the GT911 back in reset as the LCD starts.
+
+Cache the initial write so gpio-regmap can update each bit without
+reading the MCU. Stop probing if the initial reset fails.
+
+Upstream-Status: Pending
+Signed-off-by: Ayoub Zaki <ayoub.zaki@embetrix.com>
+---
+ drivers/regulator/rpi-panel-v2-regulator.c | 6 +++++-
+ 1 file changed, 5 insertions(+), 1 deletion(-)
+
+diff --git a/drivers/regulator/rpi-panel-v2-regulator.c b/drivers/regulator/rpi-panel-v2-regulator.c
+index 30b78aa..5108cf9 100644
+--- a/drivers/regulator/rpi-panel-v2-regulator.c
++++ b/drivers/regulator/rpi-panel-v2-regulator.c
+@@ -32,6 +32,8 @@ static const struct regmap_config rpi_panel_regmap_config = {
+ 	.reg_bits = 8,
+ 	.val_bits = 8,
+ 	.max_register = REG_PWM,
++	/* Keep both reset bits across GPIO updates without reading the MCU */
++	.cache_type = REGCACHE_MAPLE,
+ 	.can_sleep = true,
+ };
+
+@@ -82,7 +84,9 @@ static int rpi_panel_v2_i2c_probe(struct i2c_client *i2c)
+
+ 	pwmchip_set_drvdata(pc, regmap);
+
+-	regmap_write(regmap, REG_POWERON, 0);
++	ret = regmap_write(regmap, REG_POWERON, 0);
++	if (ret)
++		return dev_err_probe(&i2c->dev, ret, "Failed to reset panel and touch\n");
+
+ 	gconfig.regmap = regmap;
+ 	ret = PTR_ERR_OR_ZERO(devm_gpio_regmap_register(&i2c->dev, &gconfig));
