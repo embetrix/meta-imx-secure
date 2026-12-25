@@ -8,6 +8,10 @@ INHERIT += "imx-signing-keys"
 IMX_DEFAULT_BSP = "nxp"
 IMX_DEFAULT_KERNEL:imx-nxp-bsp = "linux-imx"
 
+# Boot the FRDM-IMX95 with the 7-inch Raspberry Pi Touch Display 2 on J10
+FIT_CONF_DEFAULT_DTB:imx95-15x15-lpddr4x-frdm = "freescale/imx95-15x15-frdm-raspberrypi-dsi-7inch.dtb"
+KERNEL_DEVICETREE:append:imx95-15x15-lpddr4x-frdm = " ${FIT_CONF_DEFAULT_DTB}"
+
 # Default PKCS#11 library
 OPENSSL_PKCS11_DEFAULT_PROVIDER ??= "optee"
 
