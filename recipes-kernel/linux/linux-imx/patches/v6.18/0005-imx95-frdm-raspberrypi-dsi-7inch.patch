@@ -4,13 +4,14 @@ Subject: [PATCH] arm64: dts: imx95: add raspberry pi touch display 2 to frdm
 
 Use J10 for the 7-inch DSI panel and its I2C controller. The controller
 drives the backlight and releases the panel and touchscreen from reset.
+Rotate the console 90 degrees counterclockwise and map touch to match.
 
 Upstream-Status: Pending
 Signed-off-by: Ayoub Zaki <ayoub.zaki@embetrix.com>
 ---
  arch/arm64/boot/dts/freescale/Makefile        |   3 +
- ...mx95-15x15-frdm-raspberrypi-dsi-7inch.dtso | 102 ++++++++++++++++++
- 2 files changed, 105 insertions(+)
+ ...mx95-15x15-frdm-raspberrypi-dsi-7inch.dtso | 105 ++++++++++++++++++
+ 2 files changed, 108 insertions(+)
  create mode 100644 arch/arm64/boot/dts/freescale/imx95-15x15-frdm-raspberrypi-dsi-7inch.dtso
 
 diff --git a/arch/arm64/boot/dts/freescale/Makefile b/arch/arm64/boot/dts/freescale/Makefile
@@ -27,10 +28,10 @@ index b6a4b6e..bf3f46f 100644
  dtb-$(CONFIG_ARCH_MXC) += imx95-15x15-frdm-ap1302.dtb
 diff --git a/arch/arm64/boot/dts/freescale/imx95-15x15-frdm-raspberrypi-dsi-7inch.dtso b/arch/arm64/boot/dts/freescale/imx95-15x15-frdm-raspberrypi-dsi-7inch.dtso
 new file mode 100644
-index 0000000..7879b8a
+index 0000000..5fe4c6a
 --- /dev/null
 +++ b/arch/arm64/boot/dts/freescale/imx95-15x15-frdm-raspberrypi-dsi-7inch.dtso
-@@ -0,0 +1,102 @@
+@@ -0,0 +1,105 @@
 +// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
 +/* Raspberry Pi Touch Display 2 on J10 */
 +
@@ -88,6 +89,8 @@ index 0000000..7879b8a
 +		VDDIO-supply = <&rpi_touch>;
 +		touchscreen-size-x = <720>;
 +		touchscreen-size-y = <1280>;
++		touchscreen-inverted-y;
++		touchscreen-swapped-x-y;
 +	};
 +};
 +
@@ -102,6 +105,7 @@ index 0000000..7879b8a
 +		power-supply = <&reg_5p0v>;
 +		reset-gpios = <&rpi_mcu 0 GPIO_ACTIVE_LOW>;
 +		backlight = <&rpi_backlight>;
++		rotation = <270>;
 +
 +		port {
 +			rpi_panel_in: endpoint {
