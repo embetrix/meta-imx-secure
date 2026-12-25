@@ -213,7 +213,7 @@ def imx_ahab_setup(d, task):
         d.appendVarFlag(task, "file-checksums", " %s:True" % d.getVar(name))
     if d.getVar("IMX_SIGN_CONFIG"):
         d.appendVarFlag(task, "file-checksums", " %s:True" % d.getVar("IMX_SIGN_CONFIG"))
-    d.appendVar("DEPENDS", " python3-spsdk-native python3-spsdk-pkcs11-native")
+    d.appendVar("DEPENDS", " python3-spsdk-native")
     if d.getVar("IMX_SIGN_PKCS11_MODULE") == "softhsm":
         d.appendVar("DEPENDS", " softhsm-native")
     d.appendVarFlag(task, "vardeps", " IMX_SIGN_PKCS11_URI IMX_SIGN_PKCS11_MODULE IMX_SIGN_PKCS11_PIN_FILE")
