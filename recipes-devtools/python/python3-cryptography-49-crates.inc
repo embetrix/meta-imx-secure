@@ -3,7 +3,7 @@
 
 # Generated from cryptography 49.0.0 Cargo.lock
 
-SRC_URI += " \
+SRC_URI:class-native += " \
     crate://crates.io/asn1/0.24.1 \
     crate://crates.io/asn1_derive/0.24.1 \
     crate://crates.io/base64/0.22.1 \
