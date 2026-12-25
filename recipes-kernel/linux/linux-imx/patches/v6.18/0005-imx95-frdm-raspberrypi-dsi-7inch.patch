@@ -1,0 +1,135 @@
+From: Ayoub Zaki <ayoub.zaki@embetrix.com>
+Date: Fri, 25 Dec 2026 20:58:31 +0100
+Subject: [PATCH] arm64: dts: imx95: add raspberry pi touch display 2 to frdm
+
+Use J10 for the 7-inch DSI panel and its I2C controller. The controller
+drives the backlight and releases the panel and touchscreen from reset.
+
+Upstream-Status: Pending
+Signed-off-by: Ayoub Zaki <ayoub.zaki@embetrix.com>
+---
+ arch/arm64/boot/dts/freescale/Makefile        |   3 +
+ ...mx95-15x15-frdm-raspberrypi-dsi-7inch.dtso | 102 ++++++++++++++++++
+ 2 files changed, 105 insertions(+)
+ create mode 100644 arch/arm64/boot/dts/freescale/imx95-15x15-frdm-raspberrypi-dsi-7inch.dtso
+
+diff --git a/arch/arm64/boot/dts/freescale/Makefile b/arch/arm64/boot/dts/freescale/Makefile
+index b6a4b6e..bf3f46f 100644
+--- a/arch/arm64/boot/dts/freescale/Makefile
++++ b/arch/arm64/boot/dts/freescale/Makefile
+@@ -1264,4 +1264,7 @@ imx95-15x15-frdm-waveshare-7inch-c-panel-dtbs := imx95-15x15-frdm.dtb imx95-15x1
+ dtb-$(CONFIG_ARCH_MXC) += imx95-15x15-frdm-waveshare-7inch-c-panel.dtb
+
++imx95-15x15-frdm-raspberrypi-dsi-7inch-dtbs := imx95-15x15-frdm.dtb imx95-15x15-frdm-raspberrypi-dsi-7inch.dtbo
++dtb-$(CONFIG_ARCH_MXC) += imx95-15x15-frdm-raspberrypi-dsi-7inch.dtb
++
+ imx95-15x15-frdm-ap1302-dtbs := imx95-15x15-frdm.dtb imx95-15x15-frdm-ap1302.dtbo
+ dtb-$(CONFIG_ARCH_MXC) += imx95-15x15-frdm-ap1302.dtb
+diff --git a/arch/arm64/boot/dts/freescale/imx95-15x15-frdm-raspberrypi-dsi-7inch.dtso b/arch/arm64/boot/dts/freescale/imx95-15x15-frdm-raspberrypi-dsi-7inch.dtso
+new file mode 100644
+index 0000000..7879b8a
+--- /dev/null
++++ b/arch/arm64/boot/dts/freescale/imx95-15x15-frdm-raspberrypi-dsi-7inch.dtso
+@@ -0,0 +1,102 @@
++// SPDX-License-Identifier: (GPL-2.0+ OR MIT)
++/* Raspberry Pi Touch Display 2 on J10 */
++
++/dts-v1/;
++/plugin/;
++
++#include <dt-bindings/gpio/gpio.h>
++#include "imx95-clock.h"
++
++&{/} {
++	rpi_backlight: backlight-dsi {
++		compatible = "pwm-backlight";
++		power-supply = <&reg_5p0v>;
++		pwms = <&rpi_mcu 0 1000000 0>;
++		brightness-levels = <0 31>;
++		num-interpolated-steps = <31>;
++		default-brightness-level = <24>;
++	};
++
++	/* Release the GT911 from reset before the first I2C read */
++	rpi_touch: regulator-touch {
++		compatible = "regulator-fixed";
++		regulator-name = "rpi-touch";
++		gpio = <&rpi_mcu 1 GPIO_ACTIVE_HIGH>;
++		enable-active-high;
++		startup-delay-us = <50000>;
++	};
++};
++
++&dpu {
++	/* Divide 500 MHz by six for the panel's 83.33 MHz pixel clock */
++	assigned-clocks = <&scmi_clk IMX95_CLK_DISP1PIX>,
++			  <&scmi_clk IMX95_CLK_VIDEOPLL1_VCO>,
++			  <&scmi_clk IMX95_CLK_VIDEOPLL1>;
++	assigned-clock-parents = <&scmi_clk IMX95_CLK_VIDEOPLL1>;
++	assigned-clock-rates = <0>, <3000000000>, <500000000>;
++};
++
++&lpi2c3 {
++	#address-cells = <1>;
++	#size-cells = <0>;
++
++	rpi_mcu: regulator@45 {
++		compatible = "raspberrypi,touchscreen-panel-regulator-v2";
++		reg = <0x45>;
++		gpio-controller;
++		#gpio-cells = <2>;
++		#pwm-cells = <3>;
++	};
++
++	touchscreen@5d {
++		compatible = "goodix,gt911";
++		reg = <0x5d>;
++		AVDD28-supply = <&rpi_touch>;
++		VDDIO-supply = <&rpi_touch>;
++		touchscreen-size-x = <720>;
++		touchscreen-size-y = <1280>;
++	};
++};
++
++&mipi_dsi {
++	#address-cells = <1>;
++	#size-cells = <0>;
++	status = "okay";
++
++	panel@0 {
++		compatible = "raspberrypi,dsi-7inch", "ilitek,ili9881c";
++		reg = <0>;
++		power-supply = <&reg_5p0v>;
++		reset-gpios = <&rpi_mcu 0 GPIO_ACTIVE_LOW>;
++		backlight = <&rpi_backlight>;
++
++		port {
++			rpi_panel_in: endpoint {
++				remote-endpoint = <&dsi_out>;
++			};
++		};
++	};
++
++	ports {
++		#address-cells = <1>;
++		#size-cells = <0>;
++
++		port@1 {
++			reg = <1>;
++
++			dsi_out: endpoint {
++				remote-endpoint = <&rpi_panel_in>;
++			};
++		};
++	};
++};
++
++&pixel_interleaver {
++	#address-cells = <1>;
++	#size-cells = <0>;
++
++	channel@0 {
++		reg = <0>;
++		status = "okay";
++	};
++};
