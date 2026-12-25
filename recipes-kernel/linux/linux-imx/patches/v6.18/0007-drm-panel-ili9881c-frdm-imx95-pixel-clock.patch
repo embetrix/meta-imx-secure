@@ -1,0 +1,28 @@
+From: Ayoub Zaki <ayoub.zaki@embetrix.com>
+Date: Fri, 25 Dec 2026 22:26:50 +0100
+Subject: [PATCH] drm/panel: ili9881c: round up the rpi 7-inch pixel clock on frdm-imx95
+
+The i.MX95 system manager rounds the display clock down. With a 500 MHz
+parent, a request for 83330 kHz selects a divider of 7 and gives only
+71.43 MHz. The DSI PHY still runs at 1 Gbit/s per lane.
+
+Request 83334 kHz to select a divider of 6. The resulting 83.333 MHz
+matches two 1 Gbit/s lanes at 24 bits per pixel.
+
+Upstream-Status: Inappropriate [FRDM-i.MX95 clock rounding]
+Signed-off-by: Ayoub Zaki <ayoub.zaki@embetrix.com>
+---
+ drivers/gpu/drm/panel/panel-ilitek-ili9881c.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/drivers/gpu/drm/panel/panel-ilitek-ili9881c.c b/drivers/gpu/drm/panel/panel-ilitek-ili9881c.c
+index ad4993b..bef885a 100644
+--- a/drivers/gpu/drm/panel/panel-ilitek-ili9881c.c
++++ b/drivers/gpu/drm/panel/panel-ilitek-ili9881c.c
+@@ -1809,3 +1809,3 @@
+ static const struct drm_display_mode rpi_7inch_default_mode = {
+-	.clock          = 83330,
++	.clock          = 83334,
+
+--
+2.53.0

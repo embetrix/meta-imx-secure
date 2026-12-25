@@ -18,5 +18,6 @@ SRC_URI += "${@oe.utils.conditional('SRCREV', '95410b04686fe850013838671606751bf
 SRC_URI:append:imx95-15x15-lpddr4x-frdm = " \
     file://patches/v6.18/0005-imx95-frdm-raspberrypi-dsi-7inch.patch \
     file://patches/v6.18/0006-regulator-rpi-panel-v2-cache-reset-state.patch \
+    file://patches/v6.18/0007-drm-panel-ili9881c-frdm-imx95-pixel-clock.patch \
     file://raspberrypi-dsi-7inch.cfg \
 "
