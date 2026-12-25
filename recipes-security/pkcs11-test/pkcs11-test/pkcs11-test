@@ -16,6 +16,8 @@ Both backends are tested by default, using slot ID 0 for each module.
 OP-TEE RSA signatures use 64-byte messages to avoid a known multipart signing
 failure. Other signature inputs and AES inputs use 4096 bytes.
 RSA encryption uses PKCS#1 v1.5 with OP-TEE and OAEP with SMW.
+In dev builds OP-TEE also tests ML-DSA-44/65/87 signatures and ML-KEM-512/768/1024
+encapsulation and decapsulation. These tests use temporary session keys.
 
   --list-slots  List slots without changing tokens or generating keys
   --init        Initialize the selected tokens, erasing their existing objects
@@ -26,7 +28,7 @@ and later tests as the same Linux user. Existing PIN-based tokens must first
 be provisioned for identity authentication separately.
 SMW does not support PIN management and uses its configured subsystem.
 
-Generated test keys stay on the token with random IDs and pkcs11-test labels.
+EC, RSA and AES keys stay on the token with random IDs and pkcs11-test labels.
 Logs and random test data stay in a private directory under TMPDIR or /tmp.
 Missing backends and unsupported operations count as failures.
 
@@ -42,6 +44,7 @@ EOF
 }
 
 backend=both
+pqc_helper="@pqc_helper@"
 initialize=0
 list_slots=0
 optee_slot=0
@@ -211,6 +214,10 @@ test_aes() {
     cmp "$work/data" "$work/aes.dec"
 }
 
+test_pqc() {
+    "$pqc_helper" "$module" "$slot" "$algorithm" < "$work/data"
+}
+
 passed=0
 failed=0
 last_status=0
@@ -272,6 +279,14 @@ for name in "${backends[@]}"; do
     run_test rsa-sign-verify test_rsa_sign
     run_test rsa-encrypt-decrypt test_rsa_encrypt
     run_test aes-encrypt-decrypt test_aes
+    if [[ $name == optee && -n $pqc_helper ]]; then
+        for algorithm in ml-dsa-44 ml-dsa-65 ml-dsa-87; do
+            run_test "$algorithm-sign-verify" test_pqc
+        done
+        for algorithm in ml-kem-512 ml-kem-768 ml-kem-1024; do
+            run_test "$algorithm-encap-decap" test_pqc
+        done
+    fi
 done
 echo "Results: $passed passed, $failed failed"
 echo "Logs and retained key IDs: $results"
