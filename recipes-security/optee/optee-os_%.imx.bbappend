@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: MIT
 # Copyright (C) 2026 Embetrix Embedded Systems Solutions <ayoub.zaki@embetrix.com>
 
+require ${@bb.utils.contains('IMX_SECURITY_PROFILE', 'dev', 'optee-os-pkcs11-pqc.inc', '', d)}
+
 DEPENDS:append = " smw ${@bb.utils.contains('IMX_SECURITY_PROFILE', 'dev', 'optee-pqc', '', d)}"
 
 # Log only core and TA errors in development builds, stay silent in production
