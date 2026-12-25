@@ -11,6 +11,7 @@ SRC_URI += " \
     file://wait-online-override.conf \
     file://80-wlan.network \
     file://rfkill-override.conf \
+    file://backlight-override.conf \
     ${@bb.utils.contains('IMX_SECURITY_PROFILE', 'prod', 'file://security-harden.conf file://system-hardening.conf', '', d)} \
 "
 
@@ -46,6 +47,10 @@ do_install:append() {
 	install -d ${D}${systemd_system_unitdir}/systemd-rfkill.service.d
 	install -m 644 ${UNPACKDIR}/rfkill-override.conf \
 		${D}${systemd_system_unitdir}/systemd-rfkill.service.d/override.conf
+
+	# Wait for the writable bind mount on /var/lib
+	install -D -m 0644 ${UNPACKDIR}/backlight-override.conf \
+		${D}${systemd_system_unitdir}/systemd-backlight@.service.d/60-imx-secure.conf
 }
 
 do_install:append:mx95-nxp-bsp() {
@@ -60,6 +65,7 @@ FILES:${PN} += " \
     ${systemd_system_unitdir}/systemd-journal-flush.service.d \
     ${systemd_system_unitdir}/systemd-networkd-wait-online.service.d \
     ${systemd_system_unitdir}/systemd-rfkill.service.d \
+    ${systemd_system_unitdir}/systemd-backlight@.service.d \
 "
 
 FILES:${PN}:append:mx95-nxp-bsp = " ${systemd_system_unitdir}/systemd-reboot.service.d"
