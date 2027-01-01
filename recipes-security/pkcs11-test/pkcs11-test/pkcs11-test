@@ -33,8 +33,8 @@ Logs and random test data stay in a private directory under TMPDIR or /tmp.
 Missing backends and unsupported operations count as failures.
 
 Environment overrides:
-  OPTEE_MODULE  Path to libckteec.so.0
-  SMW_MODULE    Path to libsmw_pkcs11.so.5
+  OPTEE_MODULE  Path to libckteec.so
+  SMW_MODULE    Path to libsmw_pkcs11.so
 
 Examples:
   pkcs11-test --list-slots
@@ -44,6 +44,8 @@ EOF
 }
 
 backend=both
+optee_module=${OPTEE_MODULE:-@libdir@/libckteec.so}
+smw_module=${SMW_MODULE:-@libdir@/libsmw_pkcs11.so}
 pqc_helper="@pqc_helper@"
 initialize=0
 list_slots=0
@@ -239,9 +241,9 @@ run_test() {
 if ((list_slots)); then
     for name in "${backends[@]}"; do
         if [[ $name == optee ]]; then
-            module=${OPTEE_MODULE:-@libdir@/libckteec.so.0}
+            module=$optee_module
         else
-            module=${SMW_MODULE:-@libdir@/libsmw_pkcs11.so.5}
+            module=$smw_module
         fi
         echo "=== $name: $module ==="
         pkcs11-tool --module "$module" --list-slots || failed=$((failed + 1))
@@ -256,11 +258,11 @@ for name in "${backends[@]}"; do
     work=$results/$name
     mkdir "$work" || exit 1
     if [[ $name == optee ]]; then
-        module=${OPTEE_MODULE:-@libdir@/libckteec.so.0}
+        module=$optee_module
         slot=$optee_slot
         export CKTEEC_LOGIN_TYPE=user
     else
-        module=${SMW_MODULE:-@libdir@/libsmw_pkcs11.so.5}
+        module=$smw_module
         slot=$smw_slot
     fi
     ec_id=$(ssl rand -hex 8) || exit 1
