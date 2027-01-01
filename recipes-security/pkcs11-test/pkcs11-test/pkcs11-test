@@ -89,8 +89,9 @@ for command in pkcs11-tool openssl mktemp mkdir cmp cat grep; do
     }
 done
 
-# Keep software hashing and test data generation independent of the provider
-ssl() { OPENSSL_CONF=/dev/null openssl "$@"; }
+# Loading the OpenSSL provider early opens a read-only session that blocks SO login
+export OPENSSL_CONF=/dev/null
+
 p11() {
     printf 'Command: pkcs11-tool --module %q --slot %q' "$module" "$slot"
     printf ' %q' "$@"
@@ -124,11 +125,11 @@ prepare() {
         exit 1
     fi
     p11 --list-mechanisms > "$work/mechanisms.log"
-    ssl rand -out "$work/data" 4096
-    ssl dgst -sha256 -binary -out "$work/digest" "$work/data"
+    openssl rand -out "$work/data" 4096
+    openssl dgst -sha256 -binary -out "$work/digest" "$work/data"
     cat "$work/data" > "$work/changed"
     printf 'changed' >> "$work/changed"
-    ssl dgst -sha256 -binary -out "$work/changed-digest" "$work/changed"
+    openssl dgst -sha256 -binary -out "$work/changed-digest" "$work/changed"
 }
 
 reject_changed_signature() {
@@ -166,7 +167,7 @@ test_rsa_sign() {
     if [[ $name == optee ]]; then
         # Avoid the observed empty-message signatures from multipart signing
         echo "Using short RSA input to avoid the OP-TEE multipart signing failure"
-        ssl rand -out "$work/rsa.data" 64
+        openssl rand -out "$work/rsa.data" 64
         cat "$work/rsa.data" > "$work/rsa.changed"
         printf 'changed' >> "$work/rsa.changed"
         input=$work/rsa.data
@@ -194,7 +195,7 @@ test_rsa_encrypt() {
     user_p11 --keypairgen --key-type RSA:2048 --usage-decrypt \
         --allowed-mechanisms "$mechanism" \
         --private --sensitive --id "$enc_id" --label "pkcs11-test-rsa-enc-$enc_id"
-    ssl rand -out "$work/rsa.plain" 64
+    openssl rand -out "$work/rsa.plain" 64
     user_p11 --encrypt --mechanism "$mechanism" "${options[@]}" --id "$enc_id" \
         --input-file "$work/rsa.plain" --output-file "$work/rsa.enc"
     user_p11 --decrypt --mechanism "$mechanism" "${options[@]}" --id "$enc_id" \
@@ -207,7 +208,7 @@ test_aes() {
     user_p11 --keygen --key-type AES:32 --usage-decrypt \
         --allowed-mechanisms AES-CBC \
         --private --sensitive --id "$aes_id" --label "pkcs11-test-aes-$aes_id"
-    iv=$(ssl rand -hex 16)
+    iv=$(openssl rand -hex 16)
     # CBC needs whole blocks, the random input is 4096 bytes
     user_p11 --encrypt --mechanism AES-CBC --id "$aes_id" --iv "$iv" \
         --input-file "$work/data" --output-file "$work/aes.enc"
@@ -265,10 +266,10 @@ for name in "${backends[@]}"; do
         module=$smw_module
         slot=$smw_slot
     fi
-    ec_id=$(ssl rand -hex 8) || exit 1
-    rsa_id=$(ssl rand -hex 8) || exit 1
-    enc_id=$(ssl rand -hex 8) || exit 1
-    aes_id=$(ssl rand -hex 8) || exit 1
+    ec_id=$(openssl rand -hex 8) || exit 1
+    rsa_id=$(openssl rand -hex 8) || exit 1
+    enc_id=$(openssl rand -hex 8) || exit 1
+    aes_id=$(openssl rand -hex 8) || exit 1
     printf '%s\n' "module=$module slot=$slot" "ec=$ec_id rsa-sign=$rsa_id rsa-encrypt=$enc_id aes=$aes_id" \
         > "$work/keys.txt"
     echo "=== $name: $module, slot $slot ==="
