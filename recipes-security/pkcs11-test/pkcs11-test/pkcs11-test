@@ -114,7 +114,8 @@ prepare() {
             p11 --login --login-type so --init-pin
         fi
     fi
-    if ! user_p11 --list-objects; then
+    # Check login and search without loading unrelated objects from the SMW database
+    if ! user_p11 --list-objects --id "$ec_id"; then
         if [[ $name == optee ]]; then
             echo "OP-TEE login failed: slot $slot must be provisioned for this Linux user's TEE identity"
             echo "An empty PIN prevents prompting but does not initialize the token"
