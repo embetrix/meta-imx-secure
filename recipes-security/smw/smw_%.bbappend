@@ -14,3 +14,8 @@ do_install:append() {
 PACKAGES =+ "${PN}-early-ta"
 FILES:${PN}-early-ta = "${datadir}/optee-smw/${SMW_TA_UUID}.stripped.elf"
 INHIBIT_PACKAGE_STRIP_FILES = "${PKGD}${datadir}/optee-smw/${SMW_TA_UUID}.stripped.elf"
+
+# OpenSSL and pkcs11-tool load the unversioned symlink at runtime
+FILES_SOLIBSDEV = "${libdir}/libsmw.so ${libdir}/libtss2-tcti-smw.so"
+FILES:${PN} += "${libdir}/libsmw_pkcs11.so"
+INSANE_SKIP:${PN} += "dev-so"
