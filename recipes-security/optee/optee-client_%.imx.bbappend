@@ -24,3 +24,8 @@ do_install:append() {
 }
 
 FILES:${PN} += "${systemd_system_unitdir}/tee-supplicant@.service.d"
+
+# OpenSSL and pkcs11-tool load the unversioned symlink at runtime
+FILES_SOLIBSDEV = "${libdir}/libteec.so ${libdir}/libteeacl.so ${libdir}/libseteec.so ${libdir}/libasteec.so"
+FILES:${PN} += "${libdir}/libckteec.so"
+INSANE_SKIP:${PN} += "dev-so"
