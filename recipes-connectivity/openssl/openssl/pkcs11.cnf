@@ -20,4 +20,6 @@ activate = 1
 module = @libdir@/ossl-modules/pkcs11.so
 pkcs11-module-path = @libdir@/@pkcs11_module@
 pkcs11-module-load-behavior = early
+# Release idle sessions so other processes can initialize the token
+pkcs11-module-cache-sessions = 0
 activate = 1
