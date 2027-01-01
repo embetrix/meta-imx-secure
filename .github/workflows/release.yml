@@ -2,15 +2,14 @@
 name: Release kas config
 
 on:
-  push:
-    tags: ['*']
+  release:
+    types: [published]
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   release:
-    if: ${{ !github.event.deleted }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -22,11 +21,13 @@ jobs:
         env:
           KAS_CLONE_DEPTH: '1'
         run: |
+          config="$RUNNER_TEMP/kas-imx-secure-${GITHUB_REF_NAME//\//-}.yml"
           pipx run --spec kas==5.2 kas dump --resolve-refs --resolve-local \
-            --indent 2 kas-imx-secure.yml > "kas-imx-secure-${GITHUB_REF_NAME}.yml"
+            --indent 2 kas-imx-secure.yml > "$config"
+          test -s "$config"
+          echo "KAS_CONFIG=$config" >> "$GITHUB_ENV"
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: kas-imx-secure-${{ github.ref_name }}
-          path: kas-imx-secure-${{ github.ref_name }}.yml
-          if-no-files-found: error
+      - name: Attach kas config to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload -- "$GITHUB_REF_NAME" "$KAS_CONFIG"
