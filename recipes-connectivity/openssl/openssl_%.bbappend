@@ -3,7 +3,7 @@
 
 FILESEXTRAPATHS:prepend := "${THISDIR}/${PN}:"
 
-OPENSSL_PKCS11_MODULE = "${@bb.utils.contains('OPENSSL_PKCS11_DEFAULT_PROVIDER', 'optee', 'libckteec.so.0', 'libsmw_pkcs11.so.5', d)}"
+OPENSSL_PKCS11_MODULE = "${@bb.utils.contains('OPENSSL_PKCS11_DEFAULT_PROVIDER', 'optee', 'libckteec.so', 'libsmw_pkcs11.so', d)}"
 OPENSSL_PKCS11_PACKAGE = "${@bb.utils.contains('OPENSSL_PKCS11_DEFAULT_PROVIDER', 'optee', 'optee-client', 'smw', d)}"
 
 SRC_URI:append:class-target = " file://pkcs11.cnf"
